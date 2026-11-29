@@ -13,11 +13,13 @@ assets/app.js         作品一覧・テレビ出演・更新情報の描画
 data/updates.json     更新情報（自動更新される）
 data/tv.json          テレビ出演情報（自動更新される）
 data/streaming.json   配信情報（Huluは自動取得、他は検索リンク）
+data/podcasts.json    ラジオ・ポッドキャスト（お互いさまっすの最新回を自動取得）
 data/seen.json        重複チェック用（自動生成）
 config/feeds.json     収集元の設定
 scripts/collect.py    更新情報の収集スクリプト（標準ライブラリのみ）
 scripts/tv.py         テレビ出演情報の取得（所属事務所の公式スケジュールから）
 scripts/streaming.py  配信情報の取得（Huluの出演作品ページ）
+scripts/podcasts.py   ポッドキャストの最新回（公開RSSから）
 .github/workflows/updates.yml  毎朝6時に収集してコミット
 ```
 
@@ -47,6 +49,7 @@ scripts/streaming.py  配信情報の取得（Huluの出演作品ページ）
 | テレビ出演（番組名・局・日時） | ○（事務所公式から取得） | 民放各局の番組表はAPIがなく、地域差もあるため公式発表ベース |
 | Huluの配信作品 | ○（出演作品ページから取得） | 作品名とリンクのみ |
 | Netflix / Prime Video / U-NEXT | ×（検索リンクのみ） | 公開APIがないため、各サービスの検索ページへリンク |
+| ポッドキャストの最新回 | ○（お互いさまっすは公開RSS） | saireek channelは2026年6月終了のためリンクのみ |
 | Xの投稿 | △（有料API） | 2026年2月から従量課金。読み取り1件0.005ドル程度。検索は直近7日 |
 | YouTubeの新着 | ○（チャンネルRSS） | `https://www.youtube.com/feeds/videos.xml?channel_id=...` |
 | Instagramの投稿 | × | APIで任意アカウントを検索できない。スクレイピングは規約違反 |

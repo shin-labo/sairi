@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-11-29T22:45:37+09:00",
+  "shows": [
+    {
+      "id": "otagaisama",
+      "title": "松岡茉優＆伊藤沙莉「お互いさまっす」",
+      "short": "お互いさまっす",
+      "status": "配信中",
+      "description": "リスナーの感情や気持ちをお焚き上げしていくトーク番組。",
+      "links": [
+        {
+          "label": "Apple Podcasts",
+          "url": "https://podcasts.apple.com/jp/podcast/id1712263313"
+        },
+        {
+          "label": "Amazon Music",
+          "url": "https://music.amazon.co.jp/podcasts/49bedbed-189a-4e90-b655-5692ab9802db"
+        },
+        {
+          "label": "X",
+          "url": "https://x.com/otagaisamassu"
+        },
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/otagaisamassu/"
+        }
+      ],
+      "feed": "https://feeds.megaphone.fm/HDYMP5472899783",
+      "episodes": [
+        {
+          "title": "第65回「青春」",
+          "url": "",
+          "date": "2026-11-18"
+        },
+        {
+          "title": "第64回「心の中で鳴る言葉」「守っていた迷信」",
+          "url": "",
+          "date": "2026-11-04"
+        },
+        {
+          "title": "第63回「思い出深い曲」",
+          "url": "",
+          "date": "2026-10-21"
+        },
+        {
+          "title": "第62回「思い出せない絵本探し」「プレゼントで意識すること」",
+          "url": "",
+          "date": "2026-10-07"
+        },
+        {
+          "title": "第61回 「1年の3分の1しか会えない 夫へのサプライズ」「舞台の衣装」",
+          "url": "",
+          "date": "2026-09-23"
+        }
+      ]
+    },
+    {
+      "id": "saireek",
+      "title": "伊藤沙莉のsaireek channel",
+      "short": "saireek channel",
+      "status": "2026年6月終了（アーカイブ配信中）",
+      "description": "2018年9月から2026年6月までJFN Podsで配信された、伊藤沙莉のラジオ番組。",
+      "links": [
+        {
+          "label": "JFN Pods",
+          "url": "https://jfn-pods.com/program/40889/"
+        },
+        {
+          "label": "JFN 番組ページ",
+          "url": "https://jfn.co.jp/program/981/"
+        }
+      ],
+      "feed": null,
+      "episodes": []
+    }
+  ]
+}

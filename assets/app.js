@@ -364,3 +364,103 @@ async function renderStreaming() {
 document.addEventListener("DOMContentLoaded", () => {
   renderStreaming();
 });
+
+/* ---- ラジオ・ポッドキャスト ---- */
+
+function podcastsFallback() {
+  try {
+    return JSON.parse(document.getElementById("podcasts-fallback").textContent);
+  } catch {
+    return { shows: [] };
+  }
+}
+
+function renderPodcastCard(show) {
+  const card = document.createElement("div");
+  card.className = "card pod-card";
+
+  const head = document.createElement("div");
+  head.className = "pod-head";
+  const h = document.createElement("h3");
+  h.textContent = show.short || show.title;
+  const st = document.createElement("span");
+  st.className = "pod-status" + (show.status && show.status.indexOf("終了") >= 0 ? " is-ended" : "");
+  st.textContent = show.status || "";
+  head.append(h, st);
+  card.appendChild(head);
+
+  if (show.description) {
+    const d = document.createElement("p");
+    d.className = "pod-desc";
+    d.textContent = show.description;
+    card.appendChild(d);
+  }
+
+  if (show.episodes && show.episodes.length) {
+    const ul = document.createElement("ul");
+    ul.className = "eps";
+    for (const ep of show.episodes.slice(0, 5)) {
+      const li = document.createElement("li");
+      const time = document.createElement("time");
+      time.dateTime = ep.date || "";
+      time.textContent = ep.date ? formatDate(ep.date) : "";
+      const span = document.createElement("span");
+      if (ep.url) {
+        const a = document.createElement("a");
+        a.href = ep.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = ep.title;
+        span.appendChild(a);
+      } else {
+        span.textContent = ep.title;
+      }
+      li.append(time, span);
+      ul.appendChild(li);
+    }
+    card.appendChild(ul);
+  }
+
+  if (show.links && show.links.length) {
+    const links = document.createElement("div");
+    links.className = "pod-links";
+    for (const l of show.links) {
+      const a = document.createElement("a");
+      a.className = "btn ghost small";
+      a.href = l.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = l.label;
+      links.appendChild(a);
+    }
+    card.appendChild(links);
+  }
+  return card;
+}
+
+async function renderPodcasts() {
+  const list = document.getElementById("podcasts-list");
+  const stamp = document.getElementById("podcasts-updated");
+  if (!list) return;
+
+  let data = null;
+  try {
+    const res = await fetch("data/podcasts.json", { cache: "no-store" });
+    if (res.ok) data = await res.json();
+  } catch {
+    /* file:// など */
+  }
+  if (!data || !data.shows || data.shows.length === 0) data = podcastsFallback();
+
+  list.innerHTML = "";
+  for (const show of data.shows) list.appendChild(renderPodcastCard(show));
+
+  if (stamp) {
+    const g = data.generated_at ? new Date(data.generated_at) : null;
+    stamp.textContent = g ? formatDate(g.toISOString().slice(0, 10)) : "—";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderPodcasts();
+});

@@ -247,3 +247,25 @@ footer.site p { margin: 0 0 8px; }
 .svc-titles a:hover { border-color: var(--accent); color: var(--accent); }
 .svc-more { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
 .svc-card .btn { margin-top: auto; align-self: flex-start; }
+
+/* Podcasts */
+.pod-card { display: flex; flex-direction: column; }
+.pod-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.pod-head h3 { margin: 0; }
+.pod-status {
+  font-size: 11px; letter-spacing: .06em; color: var(--accent);
+  background: var(--accent-soft); border-radius: 999px; padding: 2px 10px;
+}
+.pod-status.is-ended { color: var(--muted); background: #ece7db; }
+.pod-desc { font-size: 13.5px; color: #4a4e48; margin: 0 0 12px; }
+.eps { list-style: none; margin: 0 0 14px; padding: 0; }
+.eps li {
+  display: grid; grid-template-columns: 82px 1fr; gap: 10px;
+  padding: 7px 0; border-bottom: 1px dashed rgba(224, 217, 201, .9); font-size: 13.5px;
+}
+.eps li:last-child { border-bottom: 0; }
+.eps time { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+.eps a { color: var(--ink); text-decoration: none; }
+.eps a:hover { color: var(--accent); text-decoration: underline; }
+.pod-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.btn.small { font-size: 12px; padding: 6px 12px; }

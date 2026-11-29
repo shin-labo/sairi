@@ -31,6 +31,7 @@
         <li><a href="#tv">テレビ出演</a></li>
         <li><a href="#updates">更新情報</a></li>
         <li><a href="#streaming">配信</a></li>
+        <li><a href="#podcasts">ラジオ</a></li>
         <li><a href="#community">ファンの場</a></li>
       </ul>
     </nav>
@@ -131,9 +132,20 @@
     </div>
   </section>
 
+  <section id="podcasts">
+    <div class="wrap">
+      <p class="eyebrow"><b>06</b>Radio / Podcast</p>
+      <h2>ラジオ・ポッドキャスト</h2>
+      <p class="sub">レギュラー番組と、配信中のエピソードの記録です。最新エピソードは毎朝自動で更新しています（最終取得：<span id="podcasts-updated">—</span>）。</p>
+      <div class="grid2" id="podcasts-list">
+        <div class="card"><h3>読み込み中…</h3></div>
+      </div>
+    </div>
+  </section>
+
   <section id="community">
     <div class="wrap">
-      <p class="eyebrow"><b>06</b>Community</p>
+      <p class="eyebrow"><b>07</b>Community</p>
       <h2>ファンの場</h2>
       <p class="sub">作品の感想や情報交換のための、招待制の場所です。誰もが安心して話せることを最優先にしています。</p>
       <div class="grid2">
@@ -153,7 +165,7 @@
 
   <section id="fanart">
     <div class="wrap">
-      <p class="eyebrow"><b>07</b>Fan Art</p>
+      <p class="eyebrow"><b>08</b>Fan Art</p>
       <h2>ファンアート</h2>
       <p class="sub">自作のイラストや応援イラストを掲載できる場所です（本人の許諾を得たもの、または公式が許可したものを除き、写真の模写・転載はお断りしています）。</p>
       <div class="placeholder-grid" aria-hidden="true">
@@ -175,6 +187,19 @@
   </div>
 </footer>
 
+<script type="application/json" id="podcasts-fallback">
+{
+  "generated_at": "2026-11-29T22:45:00+09:00",
+  "shows": [
+    {"id": "otagaisama", "title": "松岡茉優＆伊藤沙莉「お互いさまっす」", "short": "お互いさまっす", "status": "配信中", "description": "リスナーの感情や気持ちをお焚き上げしていくトーク番組。", "links": [{"label": "Apple Podcasts", "url": "https://podcasts.apple.com/jp/podcast/id1712263313"}, {"label": "X", "url": "https://x.com/otagaisamassu"}], "episodes": [
+      {"title": "第65回「青春」", "date": "2026-11-18", "url": ""},
+      {"title": "第64回「心の中で鳴る言葉」「守っていた迷信」", "date": "2026-11-04", "url": ""},
+      {"title": "第63回「思い出深い曲」", "date": "2026-10-21", "url": ""}
+    ]},
+    {"id": "saireek", "title": "伊藤沙莉のsaireek channel", "short": "saireek channel", "status": "2026年6月終了（アーカイブ配信中）", "description": "2018年9月から2026年6月までJFN Podsで配信された、伊藤沙莉のラジオ番組。", "links": [{"label": "JFN Pods", "url": "https://jfn-pods.com/program/40889/"}, {"label": "JFN 番組ページ", "url": "https://jfn.co.jp/program/981/"}], "episodes": []}
+  ]
+}
+</script>
 <script type="application/json" id="streaming-fallback">
 {
   "generated_at": "2026-11-29T21:40:00+09:00",
