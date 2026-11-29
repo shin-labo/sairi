@@ -26,12 +26,12 @@
     <a class="brand" href="#top">伊藤沙莉<span>saireek page</span></a>
     <nav aria-label="メイン">
       <ul>
-        <li><a href="#about">プロフィール</a></li>
-        <li><a href="#works">出演作品</a></li>
-        <li><a href="#tv">テレビ出演</a></li>
         <li><a href="#updates">更新情報</a></li>
+        <li><a href="#tv">テレビ出演</a></li>
         <li><a href="#streaming">配信</a></li>
         <li><a href="#podcasts">ラジオ</a></li>
+        <li><a href="#works">出演作品</a></li>
+        <li><a href="#about">プロフィール</a></li>
         <li><a href="#community">ファンの場</a></li>
       </ul>
     </nav>
@@ -52,9 +52,76 @@
     </p>
   </div>
 
+  <section id="updates">
+    <div class="wrap">
+      <p class="eyebrow"><b>01</b>Updates</p>
+      <h2>更新情報</h2>
+      <p class="sub">公式サイト・ニュースのRSSを毎朝チェックして、ここに自動で追記しています（最終更新：<span id="last-updated">—</span>）。</p>
+      <ul class="updates" id="updates-list">
+        <li><div></div><div><p class="u-title">読み込み中…</p><p class="u-src">更新情報を取得しています。</p></div></li>
+      </ul>
+      <p style="margin-top:22px"><a href="data/updates.json">更新情報のデータ（JSON）</a></p>
+    </div>
+  </section>
+
+  <section id="tv">
+    <div class="wrap">
+      <p class="eyebrow"><b>02</b>On Air</p>
+      <h2>テレビ出演</h2>
+      <p class="sub">所属事務所の公式スケジュールから、毎朝自動で取得しています（最終取得：<span id="tv-updated">—</span>）。放送時間は地域・編成により変わる場合があります。</p>
+      <ul class="tv-list" id="tv-list">
+        <li class="tv-item"><div class="tv-when"><span class="tv-date">—</span></div><div class="tv-body"><p class="tv-title">読み込み中…</p></div></li>
+      </ul>
+      <p class="note" style="margin-top:22px">
+        番組の画像・映像・台詞の転載は行いません。各局の公式サイト・配信サービスへのリンクのみを扱います。
+      </p>
+    </div>
+  </section>
+
+  <section id="streaming">
+    <div class="wrap">
+      <p class="eyebrow"><b>03</b>Streaming</p>
+      <h2>配信で見る</h2>
+      <p class="sub">各サービスの「伊藤沙莉」検索ページへのリンクです。Huluは出演作品ページから毎朝自動で取得しています（最終取得：<span id="streaming-updated">—</span>）。配信状況は変わることがあるため、視聴前に各サービスでご確認ください。</p>
+      <div class="grid2" id="streaming-list">
+        <div class="card"><h3>読み込み中…</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="podcasts">
+    <div class="wrap">
+      <p class="eyebrow"><b>04</b>Radio / Podcast</p>
+      <h2>ラジオ・ポッドキャスト</h2>
+      <p class="sub">レギュラー番組と、配信中のエピソードの記録です。最新エピソードは毎朝自動で更新しています（最終取得：<span id="podcasts-updated">—</span>）。</p>
+      <div class="grid2" id="podcasts-list">
+        <div class="card"><h3>読み込み中…</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="wrap">
+      <p class="eyebrow"><b>05</b>Works</p>
+      <h2>出演作品</h2>
+      <p class="sub">主な出演作の記録です。抜けや誤りがあれば、ファンの場で教えてください。</p>
+      <div class="filters" role="group" aria-label="作品の絞り込み">
+        <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+        <button type="button" data-filter="drama" aria-pressed="false">ドラマ</button>
+        <button type="button" data-filter="movie" aria-pressed="false">映画</button>
+        <button type="button" data-filter="stage" aria-pressed="false">舞台</button>
+        <button type="button" data-filter="other" aria-pressed="false">その他</button>
+      </div>
+      <div id="works-list"></div>
+      <p class="note" style="margin-top:26px">
+        作品の画像・映像・台詞の転載は行いません。各作品の公式サイト・配信サービスへのリンクのみを扱います。
+      </p>
+    </div>
+  </section>
+
   <section id="about">
     <div class="wrap">
-      <p class="eyebrow"><b>01</b>Profile</p>
+      <p class="eyebrow"><b>06</b>Profile</p>
       <h2>プロフィール</h2>
       <p class="sub">公開情報をもとにまとめています。最新の正確な情報は所属事務所の公式ページをご確認ください。</p>
       <dl class="facts">
@@ -73,73 +140,6 @@
         X <a href="https://x.com/SaiRi_iTo" target="_blank" rel="noopener">@SaiRi_iTo</a> ／
         Instagram <a href="https://www.instagram.com/itosairi/" target="_blank" rel="noopener">@itosairi</a>
       </p>
-    </div>
-  </section>
-
-  <section id="works">
-    <div class="wrap">
-      <p class="eyebrow"><b>02</b>Works</p>
-      <h2>出演作品</h2>
-      <p class="sub">主な出演作の記録です。抜けや誤りがあれば、ファンの場で教えてください。</p>
-      <div class="filters" role="group" aria-label="作品の絞り込み">
-        <button type="button" data-filter="all" aria-pressed="true">すべて</button>
-        <button type="button" data-filter="drama" aria-pressed="false">ドラマ</button>
-        <button type="button" data-filter="movie" aria-pressed="false">映画</button>
-        <button type="button" data-filter="stage" aria-pressed="false">舞台</button>
-        <button type="button" data-filter="other" aria-pressed="false">その他</button>
-      </div>
-      <div id="works-list"></div>
-      <p class="note" style="margin-top:26px">
-        作品の画像・映像・台詞の転載は行いません。各作品の公式サイト・配信サービスへのリンクのみを扱います。
-      </p>
-    </div>
-  </section>
-
-  <section id="tv">
-    <div class="wrap">
-      <p class="eyebrow"><b>03</b>On Air</p>
-      <h2>テレビ出演</h2>
-      <p class="sub">所属事務所の公式スケジュールから、毎朝自動で取得しています（最終取得：<span id="tv-updated">—</span>）。放送時間は地域・編成により変わる場合があります。</p>
-      <ul class="tv-list" id="tv-list">
-        <li class="tv-item"><div class="tv-when"><span class="tv-date">—</span></div><div class="tv-body"><p class="tv-title">読み込み中…</p></div></li>
-      </ul>
-      <p class="note" style="margin-top:22px">
-        番組の画像・映像・台詞の転載は行いません。各局の公式サイト・配信サービスへのリンクのみを扱います。
-      </p>
-    </div>
-  </section>
-
-  <section id="updates">
-    <div class="wrap">
-      <p class="eyebrow"><b>04</b>Updates</p>
-      <h2>更新情報</h2>
-      <p class="sub">公式サイト・ニュースのRSSを毎朝チェックして、ここに自動で追記しています（最終更新：<span id="last-updated">—</span>）。</p>
-      <ul class="updates" id="updates-list">
-        <li><div></div><div><p class="u-title">読み込み中…</p><p class="u-src">更新情報を取得しています。</p></div></li>
-      </ul>
-      <p style="margin-top:22px"><a href="data/updates.json">更新情報のデータ（JSON）</a></p>
-    </div>
-  </section>
-
-  <section id="streaming">
-    <div class="wrap">
-      <p class="eyebrow"><b>05</b>Streaming</p>
-      <h2>配信で見る</h2>
-      <p class="sub">各サービスの「伊藤沙莉」検索ページへのリンクです。Huluは出演作品ページから毎朝自動で取得しています（最終取得：<span id="streaming-updated">—</span>）。配信状況は変わることがあるため、視聴前に各サービスでご確認ください。</p>
-      <div class="grid2" id="streaming-list">
-        <div class="card"><h3>読み込み中…</h3></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="podcasts">
-    <div class="wrap">
-      <p class="eyebrow"><b>06</b>Radio / Podcast</p>
-      <h2>ラジオ・ポッドキャスト</h2>
-      <p class="sub">レギュラー番組と、配信中のエピソードの記録です。最新エピソードは毎朝自動で更新しています（最終取得：<span id="podcasts-updated">—</span>）。</p>
-      <div class="grid2" id="podcasts-list">
-        <div class="card"><h3>読み込み中…</h3></div>
-      </div>
     </div>
   </section>
 
