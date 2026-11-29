@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伊藤沙莉 非公式ファンページ</title>
+<meta name="description" content="俳優・伊藤沙莉さんの非公式ファンページです。出演作品の記録と更新情報、ファン同士がつながる場所をまとめています。">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="伊藤沙莉 非公式ファンページ">
+<meta property="og:description" content="出演作品の記録と更新情報をまとめた、ファンによる非公式ページです。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="disclaimer">
+  このサイトはファンが個人で運営する非公式ページです。本人・所属事務所・関係各社とは一切関係ありません。
+</div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top">伊藤沙莉<span>UNOFFICIAL FAN PAGE</span></a>
+    <nav aria-label="メイン">
+      <ul>
+        <li><a href="#about">プロフィール</a></li>
+        <li><a href="#works">出演作品</a></li>
+        <li><a href="#tv">テレビ出演</a></li>
+        <li><a href="#updates">更新情報</a></li>
+        <li><a href="#streaming">配信</a></li>
+        <li><a href="#community">ファンの場</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="wrap hero">
+    <div class="rule" aria-hidden="true"></div>
+    <p class="kicker">Actor / Narrator</p>
+    <h1>伊藤沙莉</h1>
+    <p class="roman">ITO SAIRI</p>
+    <p class="lead">
+      9歳でドラマデビュー、2024年度前期の連続テレビ小説『虎に翼』で主演。
+      シリアスからコメディまで軽やかに演じ分ける、唯一無二の存在感。
+      このページは、その仕事を記録し、ファンが静かに集まれる場所を目指しています。
+    </p>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <p class="eyebrow"><b>01</b>Profile</p>
+      <h2>プロフィール</h2>
+      <p class="sub">公開情報をもとにまとめています。最新の正確な情報は所属事務所の公式ページをご確認ください。</p>
+      <dl class="facts">
+        <div class="fact"><dt>生年月日</dt><dd>1994年5月4日</dd></div>
+        <div class="fact"><dt>出身</dt><dd>千葉県</dd></div>
+        <div class="fact"><dt>所属</dt><dd>アルファエージェンシー</dd></div>
+        <div class="fact"><dt>デビュー</dt><dd>2003年</dd></div>
+      </dl>
+      <p style="margin-top:26px;max-width:46em">
+        子役として『14ヶ月〜妻が子供に還っていく〜』でデビュー。2015年に『トランジットガールズ』で連続ドラマ初主演、
+        2016年に映画『全員、片想い』で映画初主演。2023年『シッコウ!!〜犬と私と執行官〜』でゴールデンプライム帯の連続ドラマ初主演、
+        2024年『虎に翼』で連続テレビ小説主演を務めました。ナレーションや歌手活動、舞台にも活動の幅を広げています。
+      </p>
+      <p style="margin-top:18px">
+        公式：<a href="https://alpha-agency.com/artist/ito/" target="_blank" rel="noopener">所属事務所プロフィール</a> ／
+        X <a href="https://x.com/SaiRi_iTo" target="_blank" rel="noopener">@SaiRi_iTo</a> ／
+        Instagram <a href="https://www.instagram.com/itosairi/" target="_blank" rel="noopener">@itosairi</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="wrap">
+      <p class="eyebrow"><b>02</b>Works</p>
+      <h2>出演作品</h2>
+      <p class="sub">主な出演作の記録です。抜けや誤りがあれば、ファンの場で教えてください。</p>
+      <div class="filters" role="group" aria-label="作品の絞り込み">
+        <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+        <button type="button" data-filter="drama" aria-pressed="false">ドラマ</button>
+        <button type="button" data-filter="movie" aria-pressed="false">映画</button>
+        <button type="button" data-filter="stage" aria-pressed="false">舞台</button>
+        <button type="button" data-filter="other" aria-pressed="false">その他</button>
+      </div>
+      <div id="works-list"></div>
+      <p class="note" style="margin-top:26px">
+        作品の画像・映像・台詞の転載は行いません。各作品の公式サイト・配信サービスへのリンクのみを扱います。
+      </p>
+    </div>
+  </section>
+
+  <section id="tv">
+    <div class="wrap">
+      <p class="eyebrow"><b>03</b>On Air</p>
+      <h2>テレビ出演</h2>
+      <p class="sub">所属事務所の公式スケジュールから、毎朝自動で取得しています（最終取得：<span id="tv-updated">—</span>）。放送時間は地域・編成により変わる場合があります。</p>
+      <ul class="tv-list" id="tv-list">
+        <li class="tv-item"><div class="tv-when"><span class="tv-date">—</span></div><div class="tv-body"><p class="tv-title">読み込み中…</p></div></li>
+      </ul>
+      <p class="note" style="margin-top:22px">
+        番組の画像・映像・台詞の転載は行いません。各局の公式サイト・配信サービスへのリンクのみを扱います。
+      </p>
+    </div>
+  </section>
+
+  <section id="updates">
+    <div class="wrap">
+      <p class="eyebrow"><b>04</b>Updates</p>
+      <h2>更新情報</h2>
+      <p class="sub">公式サイト・ニュースのRSSを毎朝チェックして、ここに自動で追記しています（最終更新：<span id="last-updated">—</span>）。</p>
+      <ul class="updates" id="updates-list">
+        <li><div></div><div><p class="u-title">読み込み中…</p><p class="u-src">更新情報を取得しています。</p></div></li>
+      </ul>
+      <p style="margin-top:22px"><a href="data/updates.json">更新情報のデータ（JSON）</a></p>
+    </div>
+  </section>
+
+  <section id="streaming">
+    <div class="wrap">
+      <p class="eyebrow"><b>05</b>Streaming</p>
+      <h2>配信で見る</h2>
+      <p class="sub">各サービスの「伊藤沙莉」検索ページへのリンクです。Huluは出演作品ページから毎朝自動で取得しています（最終取得：<span id="streaming-updated">—</span>）。配信状況は変わることがあるため、視聴前に各サービスでご確認ください。</p>
+      <div class="grid2" id="streaming-list">
+        <div class="card"><h3>読み込み中…</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="community">
+    <div class="wrap">
+      <p class="eyebrow"><b>06</b>Community</p>
+      <h2>ファンの場</h2>
+      <p class="sub">作品の感想や情報交換のための、招待制の場所です。誰もが安心して話せることを最優先にしています。</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Discord（招待制）</h3>
+          <p>雑談・作品感想・情報共有のチャンネルを用意しています。参加は招待リンクから。荒らし対策のため、参加時にルールへの同意をお願いしています。</p>
+          <a class="btn" href="#" data-placeholder="discord">招待リンク（準備中）</a>
+        </div>
+        <div class="card">
+          <h3>コメントについて</h3>
+          <p>サイト内のコメントは、ログインしたうえで承認制にしています。匿名の書き込みは受け付けません。誹謗中傷・個人情報・未公開情報は削除します。</p>
+          <a class="btn ghost" href="guidelines.html">ガイドラインを読む</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fanart">
+    <div class="wrap">
+      <p class="eyebrow"><b>07</b>Fan Art</p>
+      <h2>ファンアート</h2>
+      <p class="sub">自作のイラストや応援イラストを掲載できる場所です（本人の許諾を得たもの、または公式が許可したものを除き、写真の模写・転載はお断りしています）。</p>
+      <div class="placeholder-grid" aria-hidden="true">
+        <div class="ph">your art</div>
+        <div class="ph">your art</div>
+        <div class="ph">your art</div>
+        <div class="ph">your art</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>伊藤沙莉 非公式ファンページ ／ 運営：ファン有志</p>
+    <p>当サイトは非公式であり、本人・所属事務所・作品関係各社とは関係ありません。画像・映像・記事本文の転載は行いません。</p>
+    <p>お問い合わせ・掲載の削除依頼：<span id="contact">（連絡先をここに記載）</span></p>
+  </div>
+</footer>
+
+<script type="application/json" id="streaming-fallback">
+{
+  "generated_at": "2026-11-29T21:40:00+09:00",
+  "query": "伊藤沙莉",
+  "services": [
+    {"id": "hulu", "name": "Hulu", "list_url": "https://www.hulu.jp/features/sairi-ito", "kind": "list", "note": "出演作品ページから自動取得", "items": [
+      {"title": "俺たちの箱根駅伝", "url": "https://www.hulu.jp/hakone-ekiden-our-story"},
+      {"title": "ミステリと言う勿れ", "url": "https://www.hulu.jp/dont-call-it-mystery"},
+      {"title": "獣になれない私たち", "url": "https://www.hulu.jp/kemonare"},
+      {"title": "この世界の片隅に", "url": "https://www.hulu.jp/in-this-corner-of-the-world-2018"},
+      {"title": "月の満ち欠け", "url": "https://www.hulu.jp/phases-of-the-moon"},
+      {"title": "ステップ", "url": "https://www.hulu.jp/step"}
+    ]},
+    {"id": "unext", "name": "U-NEXT", "list_url": "https://video.unext.jp/freeword?query=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89", "kind": "search", "note": "検索結果へのリンク", "items": []},
+    {"id": "netflix", "name": "Netflix", "list_url": "https://www.netflix.com/search?q=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89", "kind": "search", "note": "検索結果へのリンク", "items": []},
+    {"id": "prime", "name": "Amazon Prime Video", "list_url": "https://www.amazon.co.jp/s?k=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89&i=instant-video", "kind": "search", "note": "検索結果へのリンク", "items": []}
+  ]
+}
+</script>
+<script type="application/json" id="tv-fallback">
+{
+  "generated_at": "2026-11-29T21:30:00+09:00",
+  "source": "所属事務所 公式",
+  "source_url": "https://alpha-agency.com/artist/ito/",
+  "items": [
+    {"date": "2026-10-10", "time": "21:00", "weekly": "毎週土曜", "station": "NTV", "title": "俺たちの箱根駅伝", "note": "毎週土曜放送後、Huluにてディレクターズカット版が配信", "url": "https://www.ntv.co.jp/orehako/"},
+    {"date": "2026-11-10", "time": "25:15", "weekly": "毎週火曜", "station": "CX", "title": "ペンション・恋は桃色 season4", "note": "関東ローカル", "url": "https://www.fujitv.co.jp/pension-koihamomoiro4/"},
+    {"date": "2026-12-13", "time": "9:30", "weekly": "", "station": "NHKBS", "title": "山田轟法律事務所", "note": "NHKBS4Kは11月3日（火）9:30～放送", "url": "https://www.nhk.jp/g/blog/3me4kyrg416a/"}
+  ]
+}
+</script>
+<script type="application/json" id="updates-fallback">
+{
+  "generated_at": "2026-11-29T12:00:00+09:00",
+  "items": [
+    {"date": "2026-12-13", "title": "NHK BS『虎に翼』スピンオフ「山田轟法律事務所」完全版 放送", "source": "所属事務所 公式", "url": "https://www.nhk.jp/g/blog/3me4kyrg416a/"},
+    {"date": "2026-11-19", "title": "シス・カンパニー公演「果てない〜甦る母篇〜」開幕（東京ほか）", "source": "所属事務所 公式", "url": "https://www.siscompany.com/produce/lineup/hatenai/"},
+    {"date": "2026-11-10", "title": "フジテレビ『ペンション・恋は桃色 season4』放送開始", "source": "所属事務所 公式", "url": "https://www.fujitv.co.jp/pension-koihamomoiro4/"},
+    {"date": "2026-11-03", "title": "マクドナルド 新TV-CM「みんなで収穫祭」篇 全国放映", "source": "所属事務所 公式", "url": "https://alpha-agency.com/artist/ito/"},
+    {"date": "2026-10-10", "title": "日本テレビ『俺たちの箱根駅伝』放送開始", "source": "所属事務所 公式", "url": "https://www.ntv.co.jp/orehako/"},
+    {"date": "2027-01-15", "title": "劇場版『虎に翼』公開", "source": "所属事務所 公式", "url": "https://toranitsubasa.toho-movie.jp/"}
+  ]
+}
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

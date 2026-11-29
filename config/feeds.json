@@ -1,0 +1,37 @@
+{
+  "_comment": "更新情報の収集元。url は RSS/Atom のフィード。trust_all が true のフィードはキーワード絞り込みなしで全件拾います（公式サイトの更新一覧など）。",
+  "keywords": [
+    "伊藤沙莉",
+    "伊藤 沙莉",
+    "いとうさいり",
+    "沙莉"
+  ],
+  "sources": [
+    {
+      "name": "Googleニュース",
+      "url": "https://news.google.com/rss/search?q=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89&hl=ja&gl=JP&ceid=JP:ja",
+      "trust_all": false
+    },
+    {
+      "name": "Googleニュース（作品名）",
+      "url": "https://news.google.com/rss/search?q=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89+%E5%87%BA%E6%BC%94&hl=ja&gl=JP&ceid=JP:ja",
+      "trust_all": false
+    },
+    {
+      "name": "Googleニュース（配信）",
+      "url": "https://news.google.com/rss/search?q=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89+%E9%85%8D%E4%BF%A1&hl=ja&gl=JP&ceid=JP:ja",
+      "trust_all": false
+    }
+  ],
+  "manual_sources": [
+    {
+      "name": "所属事務所 公式",
+      "url": "https://alpha-agency.com/artist/ito/",
+      "note": "RSSがないため自動取得の対象外。スケジュール変更は手動で追記する。"
+    }
+  ],
+  "exclude": [
+    "関連画像",
+    "写真特集"
+  ]
+}

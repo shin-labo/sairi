@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-11-29T21:36:48+09:00",
+  "query": "伊藤沙莉",
+  "services": [
+    {
+      "id": "hulu",
+      "name": "Hulu",
+      "list_url": "https://www.hulu.jp/features/sairi-ito",
+      "kind": "list",
+      "note": "出演作品ページから自動取得",
+      "items": [
+        {
+          "title": "俺たちの箱根駅伝",
+          "url": "https://www.hulu.jp/hakone-ekiden-our-story"
+        },
+        {
+          "title": "ミステリと言う勿れ",
+          "url": "https://www.hulu.jp/dont-call-it-mystery"
+        },
+        {
+          "title": "獣になれない私たち",
+          "url": "https://www.hulu.jp/kemonare"
+        },
+        {
+          "title": "この世界の片隅に",
+          "url": "https://www.hulu.jp/in-this-corner-of-the-world-2018"
+        },
+        {
+          "title": "月の満ち欠け",
+          "url": "https://www.hulu.jp/phases-of-the-moon"
+        },
+        {
+          "title": "ステップ",
+          "url": "https://www.hulu.jp/step"
+        },
+        {
+          "title": "映像研には手を出すな!",
+          "url": "https://www.hulu.jp/keep-your-hands-off-eizouken-anime"
+        },
+        {
+          "title": "THE LIMIT",
+          "url": "https://www.hulu.jp/the-limit"
+        },
+        {
+          "title": "あなたに聴かせたい歌があるんだ",
+          "url": "https://www.hulu.jp/a-song-for-aliens"
+        },
+        {
+          "title": "十二単衣を着た悪魔",
+          "url": "https://www.hulu.jp/junihitoe-wo-kita-akuma"
+        },
+        {
+          "title": "ラストコップ THE MOVIE",
+          "url": "https://www.hulu.jp/the-last-cop-the-movie"
+        },
+        {
+          "title": "風のマジム",
+          "url": "https://www.hulu.jp/purehearted"
+        },
+        {
+          "title": "ちょっと思い出しただけ",
+          "url": "https://www.hulu.jp/just-remembering"
+        },
+        {
+          "title": "中京テレビスペシャルドラマ マザーズ",
+          "url": "https://www.hulu.jp/mothers"
+        },
+        {
+          "title": "宇宙人のあいつ",
+          "url": "https://www.hulu.jp/my-brother-the-alien"
+        },
+        {
+          "title": "有村架純の撮休",
+          "url": "https://www.hulu.jp/arimura-kasumi-no-satsukyu"
+        },
+        {
+          "title": "スープカレー",
+          "url": "https://www.hulu.jp/soup-curry"
+        },
+        {
+          "title": "いつまでも白い羽根",
+          "url": "https://www.hulu.jp/angels-in-white"
+        },
+        {
+          "title": "タイトル、拒絶",
+          "url": "https://www.hulu.jp/life-untitled"
+        },
+        {
+          "title": "もらとりあむタマ子",
+          "url": "https://www.hulu.jp/tamako-in-moratorium"
+        },
+        {
+          "title": "MIRRORLIAR FILMS Season5",
+          "url": "https://www.hulu.jp/mirrorliar-films-season5"
+        },
+        {
+          "title": "寝ても覚めても",
+          "url": "https://www.hulu.jp/netemo-sametemo"
+        },
+        {
+          "title": "全員、片想い",
+          "url": "https://www.hulu.jp/unrequited-love"
+        },
+        {
+          "title": "小さなバイキング ビッケ",
+          "url": "https://www.hulu.jp/vic-the-viking-and-the-magic-sword"
+        },
+        {
+          "title": "蒲田前奏曲",
+          "url": "https://www.hulu.jp/kamata-prelude"
+        },
+        {
+          "title": "探偵マリコの生涯で一番悲惨な日",
+          "url": "https://www.hulu.jp/store/life-of-mariko-in-kabukicho"
+        }
+      ]
+    },
+    {
+      "id": "unext",
+      "name": "U-NEXT",
+      "list_url": "https://video.unext.jp/freeword?query=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89",
+      "kind": "search",
+      "note": "検索結果へのリンク（一覧の自動取得は不可）",
+      "items": []
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "list_url": "https://www.netflix.com/search?q=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89",
+      "kind": "search",
+      "note": "検索結果へのリンク（一覧の自動取得は不可）",
+      "items": []
+    },
+    {
+      "id": "prime",
+      "name": "Amazon Prime Video",
+      "list_url": "https://www.amazon.co.jp/s?k=%E4%BC%8A%E8%97%A4%E6%B2%99%E8%8E%89&i=instant-video",
+      "kind": "search",
+      "note": "検索結果へのリンク（一覧の自動取得は不可）",
+      "items": []
+    }
+  ]
+}
