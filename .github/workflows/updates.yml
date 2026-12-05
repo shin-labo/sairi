@@ -20,14 +20,16 @@ jobs:
           python-version: "3.12"
 
       - name: 更新情報を収集
+        continue-on-error: true
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: python3 scripts/collect.py
 
       - name: X（Grok）の最新情報を収集
+        continue-on-error: true
         env:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
-          GROK_MODEL: grok-4
+          GROK_MODEL: grok-4.7
         run: |
           if [ -n "$XAI_API_KEY" ]; then
             python3 scripts/grok_x.py
@@ -36,12 +38,15 @@ jobs:
           fi
 
       - name: テレビ出演情報を取得
+        continue-on-error: true
         run: python3 scripts/tv.py
 
       - name: 配信情報を取得
+        continue-on-error: true
         run: python3 scripts/streaming.py
 
       - name: ラジオ・ポッドキャスト情報を取得
+        continue-on-error: true
         run: python3 scripts/podcasts.py
 
       - name: 差分をコミット

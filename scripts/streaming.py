@@ -100,7 +100,7 @@ def main() -> int:
             old_hulu = next((s for s in old.get("services", []) if s.get("id") == "hulu"), None)
             if old_hulu and old_hulu.get("items"):
                 print("[warn] 既存のHuluデータを維持します", file=sys.stderr)
-                return 1
+                return 0
         except (OSError, json.JSONDecodeError):
             pass
 
