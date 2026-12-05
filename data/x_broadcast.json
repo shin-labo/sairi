@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T22:52:10+09:00",
+  "generated_at": "2026-12-05T22:55:49+09:00",
   "items": [
     {
       "date": "2026-12-05",
@@ -9,6 +9,33 @@
       "note": "再放送",
       "url": "https://x.com/nhk_dramas/status/2129093417951256983",
       "handle": "nhk_dramas"
+    },
+    {
+      "date": "2026-12-06",
+      "time": "06:30",
+      "station": "チャンネルNECO",
+      "title": "十二単衣を着た悪魔",
+      "note": "",
+      "url": "https://x.com/chneco/status/2129153822085795873",
+      "handle": "chneco"
+    },
+    {
+      "date": "2026-12-08",
+      "time": "25:15",
+      "station": "CX",
+      "title": "ペンション・恋は桃色 season4 第5話",
+      "note": "関東ローカル",
+      "url": "https://x.com/pensionkoimomo/status/2127960955275620591",
+      "handle": "pensionkoimomo"
+    },
+    {
+      "date": "2026-12-12",
+      "time": "21:00",
+      "station": "NTV",
+      "title": "俺たちの箱根駅伝 第9話",
+      "note": "",
+      "url": "https://x.com/orehako_ntv/status/2129209857224147371",
+      "handle": "orehako_ntv"
     },
     {
       "date": "2026-12-12",
