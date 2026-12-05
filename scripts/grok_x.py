@@ -392,11 +392,15 @@ def apply_news(items: list[dict], today) -> int:
         seen = set(seen_raw or [])
 
     added = 0
+    announcement = re.compile(r"放送|再放送|オンエア|今夜|明日|初回|最終回")
     for it in items:
         if added >= MAX_PER_RUN:
             break
         k = key_of(it["url"] or it["title"])
         if k in seen:
+            continue
+        if announcement.search(it["title"]):
+            # 放送告知は x_broadcast.json 側で扱うので、更新情報には入れない
             continue
         try:
             d = datetime.strptime(it["date"], "%Y-%m-%d").date()
