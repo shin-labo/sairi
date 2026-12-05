@@ -41,6 +41,8 @@ a:hover { opacity: .8; }
   padding: 8px 16px;
 }
 
+section[id] { scroll-margin-top: 84px; }
+
 /* Header */
 header.site {
   position: sticky;
@@ -143,6 +145,31 @@ h2 {
 }
 .work .title { font-size: 15.5px; }
 .work .memo { color: var(--muted); font-size: 12.5px; margin-left: auto; text-align: right; }
+.work .src {
+  flex: none; font-size: 11px; letter-spacing: .04em; color: var(--muted);
+  text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px;
+}
+.work .src:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Timeline lists (CM / Magazine) */
+.tl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.tl li {
+  display: grid; grid-template-columns: 168px 1fr auto; gap: 18px;
+  padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+}
+.tl .when { font-family: var(--serif); font-size: 15px; letter-spacing: .02em; color: var(--ink); }
+.tl .badge {
+  display: inline-block; margin-left: 8px; font-family: var(--sans, sans-serif);
+  font-size: 10.5px; letter-spacing: .08em; color: #fff; background: var(--accent);
+  border-radius: 3px; padding: 2px 7px; vertical-align: 2px; white-space: nowrap;
+}
+.tl .body .name { font-size: 15.5px; margin: 0; }
+.tl .body .meta { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+.tl .src {
+  font-size: 11.5px; color: var(--muted); text-decoration: none;
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.tl .src:hover { color: var(--accent); border-color: var(--accent); }
 
 /* Updates */
 .updates { list-style: none; margin: 0; padding: 0; }
@@ -202,6 +229,9 @@ footer.site p { margin: 0 0 8px; }
   .updates li { grid-template-columns: 1fr; gap: 4px; }
   .work { flex-wrap: wrap; gap: 6px 10px; }
   .work .memo { margin-left: 0; text-align: left; width: 100%; }
+  .tl li { grid-template-columns: 1fr; gap: 4px; }
+  .tl .src { justify-self: start; }
+  .tl .badge { margin-left: 6px; }
   .hero { padding: 56px 0 44px; }
 }
 

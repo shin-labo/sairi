@@ -1,68 +1,163 @@
 /* 伊藤沙莉 非公式ファンページ — 作品一覧と更新情報の描画 */
 
+/* 生年。年齢は「西暦 − 1994」で表示する（本人1994年5月4日生まれ） */
+const BIRTH_YEAR = 1994;
+
+/* 出演作品。出典は所属事務所プロフィールの芸歴を基本に、
+   公式サイトが確認できた作品は src に個別リンクを持つ。 */
 const WORKS = [
-  { year: 2003, type: "drama", title: "14ヶ月〜妻が子供に還っていく〜", note: "デビュー作" },
-  { year: 2005, type: "drama", title: "みんな昔は子供だった" },
-  { year: 2005, type: "drama", title: "女王の教室" },
-  { year: 2006, type: "drama", title: "ちびまる子ちゃん" },
-  { year: 2006, type: "drama", title: "僕の歩く道" },
-  { year: 2006, type: "drama", title: "たったひとつの恋" },
-  { year: 2007, type: "drama", title: "演歌の女王" },
-  { year: 2007, type: "drama", title: "わたしたちの教科書" },
-  { year: 2007, type: "drama", title: "菊次郎とさき" },
-  { year: 2007, type: "drama", title: "オトコの子育て" },
-  { year: 2008, type: "drama", title: "霧の火" },
-  { year: 2008, type: "drama", title: "スクラップ・ティーチャー〜教師再生〜" },
-  { year: 2011, type: "drama", title: "大切なことはすべて君が教えてくれた" },
-  { year: 2011, type: "drama", title: "BOSS 2ndシーズン" },
-  { year: 2012, type: "drama", title: "スープカレー" },
-  { year: 2012, type: "drama", title: "嘘の証明" },
-  { year: 2013, type: "drama", title: "みんな!エスパーだよ!" },
+  { year: 2003, type: "drama", title: "14ヶ月〜妻が子供に還っていく〜", note: "デビュー作（NTV）" },
+
+  { year: 2005, type: "drama", title: "みんな昔は子供だった", note: "CX" },
+  { year: 2005, type: "drama", title: "女王の教室", note: "田中桃役（NTV）" },
+  { year: 2005, type: "drama", title: "箱入り娘のクリスマス", note: "TBS" },
+
+  { year: 2006, type: "drama", title: "ちびまる子ちゃん〜仲良しの集い〜", note: "白河さん役（CX）" },
+  { year: 2006, type: "drama", title: "僕の歩く道", note: "CX" },
+  { year: 2006, type: "drama", title: "たったひとつの恋", note: "NTV" },
+  { year: 2006, type: "drama", title: "硫黄島〜戦場の郵便配達", note: "CX" },
+  { year: 2006, type: "drama", title: "コシノ家の女たち", note: "NTV" },
+  { year: 2006, type: "drama", title: "新宿区歌舞伎町駆け込み寺", note: "CX" },
+  { year: 2006, type: "movie", title: "イヌゴエ 幸せの肉球" },
+
+  { year: 2007, type: "drama", title: "演歌の女王", note: "NTV" },
+  { year: 2007, type: "drama", title: "わたしたちの教科書", note: "山西麻衣役（CX）" },
+  { year: 2007, type: "drama", title: "菊次郎とさき", note: "第7話（EX）" },
+  { year: 2007, type: "drama", title: "オトコの子育て", note: "佐藤美香役（EX）" },
+  { year: 2007, type: "movie", title: "兎のダンス", note: "主演" },
+
+  { year: 2008, type: "drama", title: "霧の火 -樺太・真岡郵便局に散った9人の乙女達-", note: "NTV" },
+  { year: 2008, type: "drama", title: "スクラップ・ティーチャー〜教師再生〜", note: "NTV" },
+  { year: 2008, type: "movie", title: "東南角部屋二階の女" },
+
+  { year: 2009, type: "drama", title: "上地雄輔 ひまわり物語", note: "CX" },
+
+  { year: 2011, type: "drama", title: "大切なことはすべて君が教えてくれた", note: "CX" },
+  { year: 2011, type: "drama", title: "BOSS 2ndシーズン", note: "第1話（CX）" },
+  { year: 2011, type: "drama", title: "世にも奇妙な物語 2011年秋の特別編「いじめられっこ」", note: "CX" },
+  { year: 2011, type: "movie", title: "Lost Harmony" },
+
+  { year: 2012, type: "drama", title: "スープカレー", note: "TBS" },
+  { year: 2012, type: "drama", title: "嘘の証明", note: "TX" },
+  { year: 2012, type: "movie", title: "悪の教典" },
+  { year: 2012, type: "movie", title: "鈴木先生" },
+
+  { year: 2013, type: "drama", title: "みんな!エスパーだよ!", note: "TX" },
   { year: 2013, type: "drama", title: "リーガル・ハイ" },
-  { year: 2014, type: "drama", title: "GTO" },
-  { year: 2015, type: "drama", title: "REPLAY & DESTROY" },
-  { year: 2015, type: "drama", title: "トランジットガールズ", note: "連続ドラマ初主演" },
-  { year: 2016, type: "drama", title: "その「おこだわり」、私にもくれよ!!" },
-  { year: 2016, type: "drama", title: "怪盗 山猫" },
-  { year: 2016, type: "drama", title: "THE LAST COP／ラストコップ" },
-  { year: 2016, type: "movie", title: "全員、片想い", note: "映画初主演" },
-  { year: 2017, type: "drama", title: "楽園" },
-  { year: 2017, type: "drama", title: "北斗 -ある殺人者の回心-" },
-  { year: 2017, type: "drama", title: "ひよっこ" },
-  { year: 2017, type: "drama", title: "世にも奇妙な物語'17 秋の特別編" },
-  { year: 2017, type: "drama", title: "民衆の敵 スピンオフ" },
-  { year: 2018, type: "drama", title: "隣の家族は青く見える" },
-  { year: 2018, type: "drama", title: "いつまでも白い羽根" },
-  { year: 2018, type: "drama", title: "この世界の片隅に" },
-  { year: 2018, type: "drama", title: "恋のツキ" },
-  { year: 2018, type: "drama", title: "獣になれない私たち" },
-  { year: 2018, type: "drama", title: "マザーズ2018" },
+  { year: 2013, type: "movie", title: "恋につきもの" },
+
+  { year: 2014, type: "drama", title: "GTO", note: "CX" },
+  { year: 2014, type: "drama", title: "お父さんは高校生", note: "NHK" },
+
+  { year: 2015, type: "drama", title: "REPLAY & DESTROY", note: "MBS" },
+  { year: 2015, type: "drama", title: "トランジットガールズ", note: "連続ドラマ初主演（CX）" },
+  { year: 2015, type: "movie", title: "超能力研究部の3人" },
+  { year: 2015, type: "movie", title: "幕が上がる" },
+  { year: 2015, type: "movie", title: "家族ごっこ" },
+  { year: 2015, type: "stage", title: "幕が上がる", note: "zeppブルーシアター六本木" },
+  { year: 2015, type: "stage", title: "転校生", note: "zeppブルーシアター六本木" },
+
+  { year: 2016, type: "drama", title: "その「おこだわり」、私にもくれよ!!", note: "TX" },
+  { year: 2016, type: "drama", title: "怪盗 山猫", note: "NTV" },
+  { year: 2016, type: "drama", title: "THE LAST COP／ラストコップ", note: "NTV" },
+  { year: 2016, type: "drama", title: "となりのシムラ", note: "NHK" },
+  { year: 2016, type: "movie", title: "全員、片想い「MY NICKNAME is BUTATCHI」", note: "映画初主演" },
+  { year: 2016, type: "movie", title: "KABUKI DROP" },
+
+  { year: 2017, type: "drama", title: "楽園", note: "WOWOW" },
+  { year: 2017, type: "drama", title: "北斗 -ある殺人者の回心-", note: "WOWOW" },
+  { year: 2017, type: "drama", title: "ひよっこ", note: "連続テレビ小説（NHK）" },
+  { year: 2017, type: "drama", title: "世にも奇妙な物語'17 秋の特別編", note: "CX" },
+  { year: 2017, type: "drama", title: "片想いの敵", note: "「民衆の敵」スピンオフ（CX）" },
+  { year: 2017, type: "drama", title: "もしもドラマ がんこちゃんは大学生", note: "NHK" },
+  { year: 2017, type: "movie", title: "一週間フレンズ" },
+  { year: 2017, type: "movie", title: "ブルーハーツが聴こえる" },
+  { year: 2017, type: "movie", title: "THE LAST COP／ラストコップ" },
+  { year: 2017, type: "movie", title: "獣道" },
+
+  { year: 2018, type: "drama", title: "隣の家族は青く見える", note: "CX" },
+  { year: 2018, type: "drama", title: "いつまでも白い羽根", note: "東海テレビ" },
+  { year: 2018, type: "drama", title: "この世界の片隅に", note: "TBS" },
+  { year: 2018, type: "drama", title: "恋のツキ", note: "TX" },
+  { year: 2018, type: "drama", title: "獣になれない私たち", note: "NTV" },
+  { year: 2018, type: "drama", title: "マザーズ2018", note: "中京テレビ" },
+  { year: 2018, type: "drama", title: "スペシャルコント「志村けん in 探偵佐平60歳」", note: "NHK" },
   { year: 2018, type: "other", title: "The Fake Show", note: "YouTube Originals" },
+  { year: 2018, type: "movie", title: "blank 13" },
+  { year: 2018, type: "movie", title: "パンとバスと2度目のハツコイ" },
+  { year: 2018, type: "movie", title: "榎田貿易堂" },
+  { year: 2018, type: "movie", title: "寝ても覚めても" },
+
   { year: 2019, type: "other", title: "全裸監督", note: "Netflix" },
-  { year: 2019, type: "drama", title: "Iターン" },
-  { year: 2019, type: "drama", title: "これは経費で落ちません!" },
-  { year: 2019, type: "drama", title: "オリガミの魔女と博士の四角い時間" },
+  { year: 2019, type: "drama", title: "Iターン", note: "TX" },
+  { year: 2019, type: "drama", title: "これは経費で落ちません!", note: "NHK" },
+  { year: 2019, type: "drama", title: "オリガミの魔女と博士の四角い時間", note: "Eテレ" },
   { year: 2019, type: "drama", title: "ひみつ×戦士 ファントミラージュ!" },
-  { year: 2020, type: "drama", title: "ペンション・恋は桃色" },
-  { year: 2020, type: "drama", title: "三浦部長、本日付けで女性になります。" },
-  { year: 2020, type: "drama", title: "有村架純の撮休" },
-  { year: 2020, type: "drama", title: "いいね!光源氏くん" },
-  { year: 2021, type: "drama", title: "いいね!光源氏くん し〜ずん2" },
-  { year: 2021, type: "drama", title: "大豆田とわ子と三人の元夫", note: "ナレーション" },
-  { year: 2022, type: "drama", title: "ミステリと言う勿れ" },
-  { year: 2022, type: "drama", title: "拾われた男 LOST MAN FOUND" },
-  { year: 2022, type: "drama", title: "ももさんと7人のパパゲーノ", note: "主演" },
-  { year: 2022, type: "other", title: "アクターズ・ショート・フィルム2「あんた」" },
-  { year: 2023, type: "drama", title: "いちげき" },
-  { year: 2023, type: "drama", title: "キッチン革命" },
-  { year: 2023, type: "drama", title: "シッコウ!!〜犬と私と執行官〜", note: "GP帯連続ドラマ初主演" },
-  { year: 2023, type: "drama", title: "ミステリと言う勿れ 特別編" },
+  { year: 2019, type: "drama", title: "ちょいドラ★2019「ダークマターな女」", note: "NHK" },
+  { year: 2019, type: "drama", title: "ひよっこ2", note: "NHK" },
+  { year: 2019, type: "other", title: "ETV特集「考古学の殉教者 ROKUJI」", note: "Eテレ" },
+  { year: 2019, type: "movie", title: "21世紀の女の子「projection」" },
+  { year: 2019, type: "movie", title: "ペット2", note: "日本語吹替版" },
+  { year: 2019, type: "movie", title: "ブルーアワーにぶっ飛ばす" },
+  { year: 2019, type: "movie", title: "生理ちゃん" },
+
+  { year: 2020, type: "drama", title: "ペンション・恋は桃色", note: "CX" },
+  { year: 2020, type: "drama", title: "三浦部長、本日付けで女性になります。", note: "NHK" },
+  { year: 2020, type: "drama", title: "有村架純の撮休", note: "第2話（WOWOW）" },
+  { year: 2020, type: "drama", title: "いいね!光源氏くん", note: "NHK" },
+  { year: 2020, type: "other", title: "映像研には手を出すな!", note: "TVアニメ・声の出演（NHK）" },
+  { year: 2020, type: "other", title: "100分de名著「ピノッキオの冒険」", note: "Eテレ・朗読" },
+  { year: 2020, type: "other", title: "カラフルな魔女の物語〜角野栄子 85歳の鎌倉暮らし", note: "Eテレ・語り" },
+  { year: 2020, type: "movie", title: "ステップ" },
+  { year: 2020, type: "movie", title: "劇場" },
+  { year: 2020, type: "movie", title: "TOKYO TELEWORK FILMS#1「TELEWORK SESSION」" },
+  { year: 2020, type: "movie", title: "蒲田前奏曲 呑川ラプソディ" },
+  { year: 2020, type: "movie", title: "小さなバイキング ビッケ", note: "主人公ビッケの声" },
+  { year: 2020, type: "movie", title: "タイトル、拒絶" },
+  { year: 2020, type: "movie", title: "十二単衣を着た悪魔" },
+  { year: 2020, type: "movie", title: "ホテルローヤル" },
+
+  { year: 2021, type: "drama", title: "いいね!光源氏くん し〜ずん2", note: "NHK" },
+  { year: 2021, type: "drama", title: "大豆田とわ子と三人の元夫", note: "ナレーション（CX）" },
+  { year: 2021, type: "drama", title: "THE LIMIT", note: "Hulu" },
+  { year: 2021, type: "drama", title: "全裸監督シーズン2", note: "Netflix" },
+  { year: 2021, type: "drama", title: "言葉にできない、そんな夜。", note: "Eテレ" },
+  { year: 2021, type: "movie", title: "えんとつ町のプペル", note: "アントニオの声" },
+  { year: 2021, type: "movie", title: "TOKYO TELEWORK FILMS#3「HOME FIGHT」" },
+  { year: 2021, type: "movie", title: "ボクたちはみんな大人になれなかった" },
+  { year: 2021, type: "stage", title: "首切り王子と愚かな女", note: "PARCO劇場" },
+
+  { year: 2022, type: "drama", title: "ミステリと言う勿れ", note: "CX" },
+  { year: 2022, type: "drama", title: "拾われた男 LOST MAN FOUND", note: "NHK" },
+  { year: 2022, type: "drama", title: "ももさんと7人のパパゲーノ", note: "主演（NHK）" },
+  { year: 2022, type: "drama", title: "あなたに聴かせたい歌があるんだ", note: "Hulu" },
+  { year: 2022, type: "movie", title: "アクターズ・ショート・フィルム2「あんた」", note: "監督：千葉雄大（WOWOW）" },
+  { year: 2022, type: "movie", title: "シチリアを征服したクマ王国の物語", note: "日本語吹替版" },
+  { year: 2022, type: "movie", title: "ちょっと思い出しただけ" },
+  { year: 2022, type: "movie", title: "映画ざんねんないきもの事典", note: "ナビゲーター・グララの声" },
+  { year: 2022, type: "movie", title: "ジュラシック・ワールド 新たなる支配者", note: "日本語吹替版・ケイラ役" },
+  { year: 2022, type: "movie", title: "MIRRORLIAR FILMS Season4「女優iの憂鬱／COMPLY+-ANCE」" },
+  { year: 2022, type: "movie", title: "すずめの戸締まり" },
+  { year: 2022, type: "movie", title: "月の満ち欠け" },
+  { year: 2022, type: "stage", title: "世界は笑う", note: "Bunkamuraシアターコクーン他" },
+
+  { year: 2023, type: "drama", title: "いちげき", note: "正月時代劇（NHK）" },
+  { year: 2023, type: "drama", title: "キッチン革命", note: "主演（EX）" },
+  { year: 2023, type: "drama", title: "シッコウ!!〜犬と私と執行官〜", note: "GP帯連続ドラマ初主演（EX）" },
+  { year: 2023, type: "drama", title: "ミステリと言う勿れ 特別編", note: "NHK" },
+  { year: 2023, type: "other", title: "NHKスペシャル「いのち眠る海〜最新調査で明かす太平洋戦争〜」", note: "語り" },
+  { year: 2023, type: "other", title: "アナザースカイ イタリア", note: "NTV" },
   { year: 2023, type: "movie", title: "ミステリと言う勿れ" },
-  { year: 2024, type: "drama", title: "虎に翼", note: "連続テレビ小説 主演" },
+  { year: 2023, type: "movie", title: "宇宙人のあいつ" },
+  { year: 2023, type: "movie", title: "探偵マリコの生涯で一番悲惨な日" },
+  { year: 2023, type: "stage", title: "パラサイト", note: "THEATER MILANO-Za他" },
+
+  { year: 2024, type: "drama", title: "虎に翼", note: "連続テレビ小説 主演（NHK）" },
   { year: 2024, type: "other", title: "第75回NHK紅白歌合戦", note: "司会" },
-  { year: 2024, type: "drama", title: "ペンション・恋は桃色 season2" },
+  { year: 2024, type: "drama", title: "ペンション・恋は桃色 season2", note: "CX" },
   { year: 2024, type: "movie", title: "MIRRORLIAR FILMS Season5「変哲の竜」" },
-  { year: 2025, type: "drama", title: "ペンション・恋は桃色 season3" },
+
+  { year: 2025, type: "drama", title: "ペンション・恋は桃色 season3", note: "CX" },
   { year: 2025, type: "movie", title: "風のマジム", note: "主演" },
   { year: 2025, type: "movie", title: "爆弾" },
   { year: 2025, type: "other", title: "伊藤沙莉と旅するスプーン〜美食の街の謎を追え！inスペイン・ポルトガル〜", note: "BS-TBS" },
@@ -71,15 +166,17 @@ const WORKS = [
   { year: 2025, type: "other", title: "FNSドキュメンタリー大賞「命のスキル〜ひとりの救急医の選択〜」", note: "ナレーション" },
   { year: 2025, type: "other", title: "ビストロボイス", note: "Eテレ 初回ゲスト" },
   { year: 2025, type: "other", title: "ドマーニ！愛のことづて", note: "ナレーション" },
-  { year: 2026, type: "drama", title: "俺たちの箱根駅伝" },
-  { year: 2026, type: "drama", title: "ペンション・恋は桃色 season4" },
-  { year: 2026, type: "movie", title: "映画クレヨンしんちゃん 奇々怪々！オラの妖怪バケ〜ション", note: "声の出演" },
-  { year: 2026, type: "stage", title: "シス・カンパニー公演「果てない〜甦る母篇〜」" },
-  { year: 2026, type: "drama", title: "虎に翼 スピンオフ「山田轟法律事務所」" },
+
+  { year: 2026, type: "drama", title: "俺たちの箱根駅伝", note: "NTV", src: "https://www.ntv.co.jp/orehako/" },
+  { year: 2026, type: "drama", title: "ペンション・恋は桃色 season4", note: "CX", src: "https://www.fujitv.co.jp/pension-koihamomoiro4/" },
+  { year: 2026, type: "movie", title: "映画クレヨンしんちゃん 奇々怪々！オラの妖怪バケ〜ション", note: "声の出演", src: "https://shinchan-movie.com/2026/" },
+  { year: 2026, type: "stage", title: "シス・カンパニー公演「果てない〜甦る母篇〜」", src: "https://www.siscompany.com/produce/lineup/hatenai/" },
+  { year: 2026, type: "drama", title: "虎に翼 スピンオフ「山田轟法律事務所」", note: "NHK", src: "https://www.nhk.jp/g/blog/3me4kyrg416a/" },
   { year: 2026, type: "drama", title: "地獄に堕ちるわよ", note: "Netflix" },
   { year: 2026, type: "movie", title: "えんとつ町のプペル〜約束の時計台〜", note: "声の出演" },
-  { year: 2026, type: "stage", title: "「ラヴ・レターズ」SENDAI PARCO2 10th Anniversary Special" },
-  { year: 2027, type: "movie", title: "劇場版「虎に翼」", note: "公開予定" }
+  { year: 2026, type: "stage", title: "「ラヴ・レターズ」SENDAI PARCO2 10th Anniversary Special", note: "仙台・電力ホール" },
+
+  { year: 2027, type: "movie", title: "劇場版「虎に翼」", note: "公開予定", src: "https://toranitsubasa.toho-movie.jp/" }
 ];
 
 const TYPE_LABEL = { drama: "ドラマ", movie: "映画", stage: "舞台", other: "その他" };
@@ -103,7 +200,7 @@ function renderWorks(filter) {
     const block = document.createElement("div");
     block.className = "yearblock";
     const h = document.createElement("h3");
-    h.textContent = String(year);
+    h.textContent = `${year}（${year - BIRTH_YEAR}歳）`;
     block.appendChild(h);
     for (const w of works) {
       const row = document.createElement("div");
@@ -113,6 +210,15 @@ function renderWorks(filter) {
         `<span class="title"></span>` +
         (w.note ? `<span class="memo">${w.note}</span>` : "");
       row.querySelector(".title").textContent = w.title;
+      if (w.src) {
+        const a = document.createElement("a");
+        a.className = "src";
+        a.href = w.src;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "公式";
+        row.insertBefore(a, row.querySelector(".memo") || null);
+      }
       block.appendChild(row);
     }
     list.appendChild(block);
@@ -478,4 +584,298 @@ async function renderPodcasts() {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderPodcasts();
+});
+
+/* ---- CM ---- */
+
+/* 放映期間・商品・出典。所属事務所プロフィールと各社公式サイト、
+   オリコン（ニホンモニター調べ）の放映記録をもとにした手動管理。 */
+const CMS = [
+  {
+    period: "2026年7月29日〜", live: true,
+    brand: "ダイハツ", product: "ムーヴ キャンバス ストライプス",
+    note: "「いいお世話」篇。2026年11月時点で全国放映中",
+    src: "https://www.daihatsu.co.jp/cm/move_canbus/index_12.htm"
+  },
+  {
+    period: "2026年7月29日〜", live: true,
+    brand: "ダイハツ", product: "ムーヴ キャンバス セオリー",
+    note: "「があります」篇。2022年から「ムーヴ キャンバス」シリーズに出演",
+    src: "https://www.daihatsu.co.jp/cm/index.htm"
+  },
+  {
+    period: "2026年11月3日〜", live: true,
+    brand: "マクドナルド", product: "三角チョコパイ",
+    note: "「みんなで収穫祭」篇。マクドナルドには2020年から",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年3月17日〜",
+    brand: "マクドナルド", product: "夜マック",
+    note: "「夜のマックは…倍バーガー」篇。夜マックは2022年から",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年6月8日〜",
+    brand: "サントリー", product: "ザ・プレミアム・モルツ",
+    note: "「プレモル子ちゃん・天体観測」篇",
+    src: "https://www.suntory.co.jp/beer/thepremiummalts/index.html"
+  },
+  {
+    period: "2026年7月22日〜",
+    brand: "サントリー", product: "WOW! PARK",
+    note: "「芸術鑑賞」篇／「ビール工場見学」篇",
+    src: "https://www.wowpark.suntory.co.jp/"
+  },
+  {
+    period: "2026年4月14日〜",
+    brand: "サントリー", product: "飲むサプリ「ロコモアWATER」「セサミン1000」",
+    note: "「飲むサプリ誕生」篇",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2020年〜",
+    brand: "サントリー", product: "伊右衛門プラス おいしい糖質対策／健康茶",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年〜",
+    brand: "サントリー", product: "クラフトボス 世界のTEA",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年9月30日〜",
+    brand: "ポケモン", product: "Pokémon Trading Card Game Pocket（ポケポケ）",
+    note: "「ハイクラスパック MEGA／伊藤沙莉」篇",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年9月19日〜",
+    brand: "リクルート", product: "スーモカウンター",
+    note: "「建てるの味方 登場」篇",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年9月7日〜",
+    brand: "花王", product: "ビオレ おうちdeエステ ディープクレイ洗顔",
+    note: "「ディープクレイ洗顔 誕生」篇",
+    src: "https://www.kao.co.jp/biore/lineup/aesthe/"
+  },
+  {
+    period: "2026年〜",
+    brand: "花王", product: "ビオレ メイク直しシート",
+    src: "https://www.kao.co.jp/biore/lineup/p_retouchsheet/"
+  },
+  {
+    period: "2022年〜",
+    brand: "花王", product: "めぐりズム",
+    note: "2026年3月27日〜WEB広告「寝つきをよくする」篇",
+    src: "https://www.kao.co.jp/megrhythm/"
+  },
+  {
+    period: "2026年4月15日〜",
+    brand: "エスビー食品", product: "予約でいっぱいの店のパスタソース",
+    note: "「名店の味」篇",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2026年〜",
+    brand: "エスエス製薬", product: "アレジオン20",
+    src: "https://www.ssp.co.jp/"
+  },
+  {
+    period: "2025年8月21日〜",
+    brand: "全国信用金庫協会", product: "信用金庫",
+    note: "「“なりきる伊藤さん”」篇／「“給与受け取り”」篇",
+    src: "https://www.shinkin.org/"
+  },
+
+  /* 過去の出演 */
+  {
+    period: "2023年〜2025年",
+    brand: "カメラのキタムラ",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2021年〜2025年",
+    brand: "サントリー", product: "BOSS カフェベース・ティーベース／割るだけBOSS CAFE",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2021年〜2025年",
+    brand: "スタジオマリオ",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2022年〜2024年",
+    brand: "日本損害保険協会", product: "自賠責保険",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2022年〜2023年",
+    brand: "URBAN RESEARCH", product: "UR TECH",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2020年〜2022年",
+    brand: "メルカリ",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2020年〜2021年",
+    brand: "東京ガス",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2020年〜2021年",
+    brand: "TVer",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2022年",
+    brand: "サントリー", product: "CRAFT-196℃", note: "ナレーション",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2022年",
+    brand: "スマートニュース",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2021年",
+    brand: "ピップ", product: "ピップエレキバン",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2019年",
+    brand: "大東建託", product: "いい部屋ネット",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2018年",
+    brand: "住友生命", product: "1UP×Vitality",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2017年",
+    brand: "日清食品", product: "ラ王",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  },
+  {
+    period: "2003年",
+    brand: "小学館", product: "ホームパル",
+    src: "https://www.oricon.co.jp/prof/390555/cm/"
+  }
+];
+
+function buildTimelineRow(opts) {
+  const li = document.createElement("li");
+
+  const when = document.createElement("div");
+  when.className = "when";
+  when.appendChild(document.createTextNode(opts.when));
+  if (opts.badge) {
+    const b = document.createElement("span");
+    b.className = "badge";
+    b.textContent = opts.badge;
+    when.appendChild(b);
+  }
+
+  const body = document.createElement("div");
+  body.className = "body";
+  const name = document.createElement("p");
+  name.className = "name";
+  name.textContent = opts.name;
+  body.appendChild(name);
+  if (opts.meta) {
+    const meta = document.createElement("p");
+    meta.className = "meta";
+    meta.textContent = opts.meta;
+    body.appendChild(meta);
+  }
+
+  li.append(when, body);
+
+  if (opts.src) {
+    const a = document.createElement("a");
+    a.className = "src";
+    a.href = opts.src;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "出典";
+    li.appendChild(a);
+  }
+  return li;
+}
+
+function renderCm() {
+  const list = document.getElementById("cm-list");
+  if (!list) return;
+  list.innerHTML = "";
+  for (const c of CMS) {
+    list.appendChild(buildTimelineRow({
+      when: c.period,
+      badge: c.live ? "放映中" : "",
+      name: c.product ? `${c.brand}「${c.product}」` : c.brand,
+      meta: c.note || "",
+      src: c.src
+    }));
+  }
+}
+
+/* ---- 雑誌 ---- */
+
+const MAGAZINES = [
+  {
+    date: "2026年12月21日", badge: "刊行予定",
+    title: "完全版「虎に翼」心に響く名言ブック〜連続テレビ小説から劇場版へ紡ぐ言葉の軌跡〜",
+    publisher: "ぴあ（ムック）",
+    note: "主演インタビュー、劇場版の最新情報を収録",
+    src: "https://prtimes.jp/main/html/rd/p/000004524.000011710.html"
+  },
+  {
+    date: "2026年11月4日",
+    title: "anan", issue: "2518号",
+    publisher: "マガジンハウス",
+    note: "舞台「果てない〜甦る母篇〜」インタビュー",
+    src: "https://ananweb.jp/categories/entertainment/114795"
+  },
+  {
+    date: "2026年9月24日",
+    title: "月刊TVfan", issue: "2026年11月号",
+    publisher: "メディアボーイ",
+    note: "「俺たちの箱根駅伝」グラビア（大泉洋・山下智久と）",
+    src: "https://tvfan.jp/?p=1062745"
+  },
+  {
+    date: "2026年11月号",
+    title: "おとなのデジタルTVナビ", issue: "2026年11月号",
+    publisher: "東京ニュース通信社",
+    note: "掲載",
+    src: "https://alpha-agency.com/artist/ito/"
+  }
+];
+
+function renderMagazines() {
+  const list = document.getElementById("magazine-list");
+  if (!list) return;
+  list.innerHTML = "";
+  for (const m of MAGAZINES) {
+    const name = m.issue ? `${m.title} ${m.issue}` : m.title;
+    const metaBits = [];
+    if (m.publisher) metaBits.push(m.publisher);
+    if (m.note) metaBits.push(m.note);
+    list.appendChild(buildTimelineRow({
+      when: m.date,
+      badge: m.badge || "",
+      name,
+      meta: metaBits.join("／"),
+      src: m.src
+    }));
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderCm();
+  renderMagazines();
 });
