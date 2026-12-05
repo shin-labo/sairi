@@ -2,14 +2,21 @@
 """
 伊藤沙莉 非公式ファンページ — X（Grok）からの最新情報収集
 
-- xAI API の Live Search で X 上の投稿を検索
-- 事実情報（放送・発表・報道）だけを抜き出して data/updates.json に追記
-- 噂・憶測・プライベート・誹謗は拾わない（プロンプトで明示）
+1回の xAI API 呼び出しで、X 上の投稿を次の2種類に分けて受け取る。
+
+  news        サイトの「更新情報」に載せる、すでに起きた出来事・発表
+              → data/updates.json に追記（未来の日付は入れない）
+  broadcasts  X で告知された、これから（または今日）の放送・配信・再放送の予定
+              → data/x_broadcast.json に追記（サイトの「今日の出演情報」に合成）
+
+深夜0時台〜4時台の放送は「前日の日付＋24:xx」に正規化する（テレビ欄の表記に合わせる）。
+例: 12/6 0:10 → date=2026-12-05, time=24:10
 
 環境変数:
-  XAI_API_KEY  xAI の API キー（未設定なら何もせず正常終了）
-  GROK_MODEL   使用モデル（既定 grok-4）
-  GROK_DAYS    何日分を対象にするか（既定 2）
+  XAI_API_KEY        xAI の API キー（未設定なら何もせず正常終了）
+  GROK_MODEL         使用モデル（既定 grok-4.7）
+  GROK_DAYS          ニュースの対象日数（既定 2）
+  GROK_BROADCAST_DAYS 放送告知を探す日数（既定 10）
 
 標準ライブラリのみ。
 """
@@ -28,32 +35,48 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "updates.json"
+BROADCASTS = ROOT / "data" / "x_broadcast.json"
 SEEN = ROOT / "data" / "seen.json"
 
 JST = timezone(timedelta(hours=9))
 API = "https://api.x.ai/v1/responses"
 MODEL = os.environ.get("GROK_MODEL", "grok-4.7")
 DAYS = int(os.environ.get("GROK_DAYS", "2"))
+BROADCAST_DAYS = int(os.environ.get("GROK_BROADCAST_DAYS", "10"))
 MAX_PER_RUN = 4
+MAX_BROADCASTS_PER_RUN = 10
+BROADCAST_KEEP_DAYS = 30
 UA = "ito-sairi-fan-page/1.0 (personal fan site updater)"
 
-PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）について直近{days}日に投稿された情報を調べ、サイトの更新情報に載せる価値があるものだけをJSON配列で返してください。
+PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）についての投稿を調べ、次の2種類に分けてJSONオブジェクトで返してください。
 
-含めるもの:
-- 出演・放送・配信・公開・イベント・受賞・雑誌掲載など、公式発表や報道で確認できる情報
-- 番組公式・作品公式・所属事務所・報道アカウントの投稿を優先
+1) news — サイトの「更新情報」に載せる、直近{days}日に起きた出来事・発表（放送された、公開された、受賞した、雑誌が出た等）。
+   - 今日または過去に起きたこと・発表されたことだけ。未来の予定は入れない。
+   - date は出来事があった日（今日以前）。
+   - 形式: {{"date":"YYYY-MM-DD","title":"40文字以内の見出し（日本語）","summary":"1文の補足（任意）","url":"該当ポストのURL","handle":"投稿者の@ユーザー名"}}
 
-含めないもの:
-- 未来の放送予定・公開予定（まだ起きていないこと）。今日または過去に起きたこと・発表されたことだけを返す。放送予定はサイトのテレビ出演セクションで扱う
+2) broadcasts — 直近{bdays}日にXで告知された、今日またはこれからの放送・配信・再放送の予定。
+   - 番組公式・作品公式・所属事務所・報道アカウントの告知を対象にする。
+   - 放送日が未来でもよい（むしろ未来の予定を拾うのが目的）。
+   - 形式: {{"date":"YYYY-MM-DD","time":"HH:MM","station":"局名","title":"番組名（40文字以内）","note":"補足（任意）","url":"告知ポストのURL","handle":"投稿者の@ユーザー名"}}
+
+日時の決まり（broadcasts）:
+- すべて日本時間（JST）として解釈する。
+- 「今夜」「明日朝」「12/6 0:10」「土曜深夜」などの言い方から、放送日と開始時刻を分かる範囲で決める。
+- 深夜0時台〜4時台の放送は「前日の日付＋24:xx」に直す（テレビ欄の表記に合わせる）。
+  例: 12月6日 0:10 → date=2026-12-05, time=24:10 ／ 12月6日 2:30 → date=2026-12-05, time=26:30
+- 局名は分かる範囲で短い表記にする（「NHK総合」「NHKBS」「NTV」「CX」「EX」「TBS」「テレビ東京」など）。配信だけならサービス名（例「U-NEXT」）。
+- 分からない項目は空文字 "" にする（date と title は必須）。
+- url はその告知ポストのURL。同じ放送を何度も告知している場合は1件にまとめ、最も新しいポストのURLを返す。
+
+含めないもの（news・broadcasts 共通）:
 - 噂、憶測、ネガティブな話題、私生活・プライベートの詮索、誹謗中傷
-- テレビ・ラジオの放送予定の告知（「今夜放送」「明日朝放送」「再放送」など）。放送予定はサイトの別セクションで扱うので返さない
 - 感想だけの投稿、ファンの雑談、転売・グッズ売買
 - 同じ内容の重複（1件にまとめる）
 
-出力は次の形式のJSON配列のみ。前置き・説明・コードブロック記号は書かない。
-[{{"date":"YYYY-MM-DD","title":"40文字以内の見出し（日本語）","summary":"1文の補足（任意）","url":"該当ポストのURL","handle":"投稿者の@ユーザー名"}}]
-date は「その出来事・発表があった日」で、今日より未来の日付は入れないこと。
-検索は1回だけ行い、取得する投稿は最大10件に絞ること。該当がなければ [] を返す。"""
+出力は次の形のJSONオブジェクトのみ。前置き・説明・コードブロック記号は書かない。
+{{"news":[...],"broadcasts":[...]}}
+該当がなければ空配列にする。検索は1回だけ、取得する投稿は合計15件までに絞ること。"""
 
 
 def load_json(path: Path, default):
@@ -72,9 +95,9 @@ def key_of(text: str) -> str:
     return hashlib.sha1(text.strip().lower().encode("utf-8")).hexdigest()[:16]
 
 
-def call_grok(api_key: str) -> list[dict]:
+def call_grok(api_key: str) -> dict:
     now = datetime.now(JST)
-    start = now - timedelta(days=DAYS)
+    start = now - timedelta(days=max(DAYS, BROADCAST_DAYS))
     x_tool = {
         "type": "x_search",
         "from_date": start.strftime("%Y-%m-%d"),
@@ -91,7 +114,7 @@ def call_grok(api_key: str) -> list[dict]:
                 "role": "system",
                 "content": "あなたは芸能情報の事実確認が得意なリサーチャーです。推測を書かず、根拠のある情報だけを返します。",
             },
-            {"role": "user", "content": PROMPT.format(days=DAYS)},
+            {"role": "user", "content": PROMPT.format(days=DAYS, bdays=BROADCAST_DAYS)},
         ],
         "tools": [x_tool],
         "max_turns": 1,
@@ -112,7 +135,7 @@ def call_grok(api_key: str) -> list[dict]:
     usage = payload.get("usage") or {}
     if usage:
         print("usage:", json.dumps(usage, ensure_ascii=False))
-    return parse_items(extract_text(payload))
+    return parse_result(extract_text(payload))
 
 
 def extract_text(payload: dict) -> str:
@@ -132,16 +155,42 @@ def extract_text(payload: dict) -> str:
         return ""
 
 
-def parse_items(content: str) -> list[dict]:
+def strip_fence(content: str) -> str:
     text = content.strip()
-    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.MULTILINE).strip()
-    start, end = text.find("["), text.rfind("]")
-    if start == -1 or end == -1:
-        return []
-    try:
-        items = json.loads(text[start : end + 1])
-    except json.JSONDecodeError:
-        return []
+    return re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.MULTILINE).strip()
+
+
+def parse_result(content: str) -> dict:
+    """{"news": [...], "broadcasts": [...]} を返す。配列だけ返ってきたら news として扱う。"""
+    text = strip_fence(content)
+    start, end = text.find("{"), text.rfind("}")
+    if start != -1 and end != -1:
+        try:
+            obj = json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            obj = None
+        if isinstance(obj, dict) and ("news" in obj or "broadcasts" in obj):
+            return {
+                "news": parse_items(obj.get("news")),
+                "broadcasts": parse_broadcasts(obj.get("broadcasts")),
+            }
+    # 旧形式（配列のみ）への保険
+    return {"news": parse_items(content), "broadcasts": []}
+
+
+def parse_items(content) -> list[dict]:
+    """news（更新情報）側。従来どおり。リストを直接渡してもよい。"""
+    if isinstance(content, list):
+        items = content
+    else:
+        text = strip_fence(str(content))
+        start, end = text.find("["), text.rfind("]")
+        if start == -1 or end == -1:
+            return []
+        try:
+            items = json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            return []
     out = []
     for it in items if isinstance(items, list) else []:
         if not isinstance(it, dict):
@@ -161,26 +210,137 @@ def parse_items(content: str) -> list[dict]:
     return out
 
 
-def main() -> int:
-    api_key = os.environ.get("XAI_API_KEY", "").strip()
-    if not api_key:
-        print("XAI_API_KEY が未設定のため、X収集はスキップしました。")
-        return 0
+# 局名の表記ゆれをサイト側の短い表記に寄せる（分かる範囲だけ）
+STATION_ALIASES = {
+    "日本テレビ": "NTV",
+    "日テレ": "NTV",
+    "フジテレビ": "CX",
+    "テレビ朝日": "EX",
+    "テレビ東京": "TX",
+    "TBSテレビ": "TBS",
+    "NHK": "NHK総合",
+    "NHK総合テレビ": "NHK総合",
+    "NHK Eテレ": "Eテレ",
+    "NHK教育": "Eテレ",
+    "NHK BS": "NHKBS",
+    "NHKBS4K": "NHKBS",
+    "NHK BSプレミアム": "NHKBS",
+    "NHK BS4K": "NHKBS",
+}
 
+
+def normalize_time(date_str: str, time_str: str) -> tuple[str, str]:
+    """深夜0〜4時台を「前日の日付＋24:xx」に直す。"""
     try:
-        items = call_grok(api_key)
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
-        print(f"xAI API エラー {e.code}: {detail}", file=sys.stderr)
-        return 0
-    except Exception as e:  # noqa: BLE001 - 失敗してもサイト更新は止めない
-        print(f"X収集に失敗しました: {e}", file=sys.stderr)
-        return 0
+        d = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        return "", ""
+    m = re.match(r"^(\d{1,2}):(\d{2})$", time_str)
+    if not m:
+        return d.strftime("%Y-%m-%d"), ""
+    hour, minute = int(m.group(1)), int(m.group(2))
+    if hour > 24:
+        # すでに 25:15 のような表記。日付はそのまま（前日の日付で来ている前提）
+        return d.strftime("%Y-%m-%d"), f"{hour:02d}:{minute:02d}"
+    if 0 <= hour <= 4:
+        # 0:10 は「その日の未明」＝前日の深夜。テレビ欄に合わせて前日＋24:xxへ
+        d = d - timedelta(days=1)
+        hour += 24
+    if minute > 59:
+        return "", ""
+    return d.strftime("%Y-%m-%d"), f"{hour:02d}:{minute:02d}"
 
-    if not items:
-        print("Xからの新着はありませんでした。")
-        return 0
 
+def parse_broadcasts(raw) -> list[dict]:
+    """broadcasts 側。日時をJST前提で正規化し、date+title が揃うものだけ返す。"""
+    out = []
+    for it in raw if isinstance(raw, list) else []:
+        if not isinstance(it, dict):
+            continue
+        title = str(it.get("title", "")).strip()
+        if not title:
+            continue
+        date_s, time_s = normalize_time(
+            str(it.get("date", "")).strip()[:10],
+            str(it.get("time", "")).strip(),
+        )
+        if not date_s:
+            continue
+        station = str(it.get("station", "")).strip()[:24]
+        station = STATION_ALIASES.get(station, station)
+        url = str(it.get("url", "")).strip()
+        out.append(
+            {
+                "date": date_s,
+                "time": time_s,
+                "station": station,
+                "title": title[:80],
+                "note": str(it.get("note", "")).strip()[:160],
+                "url": url,
+                "handle": str(it.get("handle", "")).strip().lstrip("@"),
+            }
+        )
+    return out
+
+
+def broadcast_key(it: dict) -> str:
+    url = re.sub(r"[?#].*$", "", str(it.get("url", ""))).rstrip("/").lower()
+    if url:
+        return f"url:{url}"
+    return f"dt:{it.get('date', '')}|{it.get('title', '')}"
+
+
+def broadcast_date(it: dict):
+    try:
+        return datetime.strptime(str(it.get("date", ""))[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def merge_broadcasts(new_items: list[dict], today) -> tuple[list[dict], int]:
+    """既存の data/x_broadcast.json と突き合わせて追記分を返す（url優先、無ければ date+title で重複除外）。"""
+    data = load_json(BROADCASTS, None)
+    if isinstance(data, dict):
+        existing = data.get("items", []) or []
+    elif isinstance(data, list):
+        existing = data
+    else:
+        existing = []
+
+    keys = {broadcast_key(it) for it in existing if isinstance(it, dict)}
+    added = []
+    for it in new_items:
+        d = broadcast_date(it)
+        if d is None:
+            continue
+        if (today - d).days > BROADCAST_KEEP_DAYS:
+            continue
+        k = broadcast_key(it)
+        if k in keys:
+            continue
+        keys.add(k)
+        added.append(it)
+        if len(added) >= MAX_BROADCASTS_PER_RUN:
+            break
+
+    merged = added + [it for it in existing if isinstance(it, dict)]
+    # 30日より古い項目は落とす / 重複もここで一掃
+    kept, seen = [], set()
+    for it in merged:
+        d = broadcast_date(it)
+        if d is None or (today - d).days > BROADCAST_KEEP_DAYS:
+            continue
+        k = broadcast_key(it)
+        if k in seen:
+            continue
+        seen.add(k)
+        kept.append(it)
+    kept.sort(key=lambda x: (x.get("date", ""), x.get("time", "")))
+    return kept, len(added)
+
+
+def apply_news(items: list[dict], today) -> int:
+    """news を data/updates.json に追記する（従来のルールを維持）。"""
     updates = load_json(DATA, [])
     if isinstance(updates, dict):
         updates = updates.get("items", [])
@@ -191,7 +351,6 @@ def main() -> int:
     else:
         seen = set(seen_raw or [])
 
-    today = datetime.now(JST).date()
     added = 0
     for it in items:
         if added >= MAX_PER_RUN:
@@ -222,7 +381,6 @@ def main() -> int:
         added += 1
 
     if not added:
-        print("追加できる新着はありませんでした。")
         return 0
 
     # 既存データに残っている未来の予定も落とす
@@ -230,7 +388,50 @@ def main() -> int:
     updates.sort(key=lambda x: x.get("date", ""), reverse=True)
     save_json(DATA, {"generated_at": datetime.now(JST).isoformat(timespec="seconds"), "items": updates[:120]})
     save_json(SEEN, {"keys": sorted(seen)})
-    print(f"Xから {added} 件を更新情報に追加しました。")
+    return added
+
+
+def main() -> int:
+    api_key = os.environ.get("XAI_API_KEY", "").strip()
+    if not api_key:
+        print("XAI_API_KEY が未設定のため、X収集はスキップしました。")
+        return 0
+
+    try:
+        result = call_grok(api_key)
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:300]
+        print(f"xAI API エラー {e.code}: {detail}", file=sys.stderr)
+        return 0
+    except Exception as e:  # noqa: BLE001 - 失敗してもサイト更新は止めない
+        print(f"X収集に失敗しました: {e}", file=sys.stderr)
+        return 0
+
+    today = datetime.now(JST).date()
+    news = result.get("news", [])
+    broadcasts = result.get("broadcasts", [])
+
+    added_news = apply_news(news, today)
+    if added_news:
+        print(f"Xから {added_news} 件を更新情報に追加しました。")
+    else:
+        print("更新情報に追加できる新着はありませんでした。")
+
+    if not broadcasts:
+        # 告知が0件のときは data/x_broadcast.json を空で上書きしない
+        print("Xからの放送告知はありませんでした（x_broadcast.json は変更しません）。")
+        return 0
+
+    kept, added_bc = merge_broadcasts(broadcasts, today)
+    if not added_bc:
+        print(f"放送告知 {len(broadcasts)} 件はすべて登録済みでした。")
+        return 0
+
+    save_json(
+        BROADCASTS,
+        {"generated_at": datetime.now(JST).isoformat(timespec="seconds"), "items": kept},
+    )
+    print(f"Xから {added_bc} 件の放送告知を x_broadcast.json に追加しました。")
     return 0
 
 

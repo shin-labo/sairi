@@ -53,7 +53,7 @@ jobs:
         run: |
           git config user.name "fan-page-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/updates.json data/seen.json data/tv.json data/streaming.json data/podcasts.json
+          git add data/updates.json data/seen.json data/tv.json data/x_broadcast.json data/streaming.json data/podcasts.json
           if git diff --cached --quiet; then
             echo "更新なし"
           else

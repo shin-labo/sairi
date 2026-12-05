@@ -404,6 +404,25 @@ function tvKey(it) {
   return `${it.date || ""}|${it.title || ""}`;
 }
 
+/* 表示用の重複判定キー。「連続テレビ小説「虎に翼」総集編 第1・2回」と
+   「虎に翼 総集編 第1・2回」のような表記ゆれを同じものとして扱う。 */
+function tvDedupeTitle(title) {
+  return String(title || "")
+    .replace(/[\s\u3000]/g, "")
+    .replace(/[「」『』【】（）()［］\[\]:：・,、.!！?？~〜\-–—]/g, "");
+}
+
+function isSameBroadcast(a, b) {
+  if (String(a.date || "").slice(0, 10) !== String(b.date || "").slice(0, 10)) return false;
+  const ta = tvDedupeTitle(a.title);
+  const tb = tvDedupeTitle(b.title);
+  if (!ta || !tb) return false;
+  if (ta === tb) return true;
+  // 長い方に短い方が丸ごと入っていれば同じ放送とみなす（3文字以下は誤判定しやすいので見ない）
+  const [shortT, longT] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+  return shortT.length >= 4 && longT.includes(shortT);
+}
+
 /* data/tv.json（自動取得）と data/tv_extra.json（手動で確認した告知）を合成する。
    tv.json は毎朝の tv.py が上書きするため、手動分は別ファイルに置いて表示時に足す。 */
 let tvDataPromise = null;
@@ -437,6 +456,40 @@ function loadTvData() {
     return { data: base, items };
   })();
   return tvDataPromise;
+}
+
+/* data/x_broadcast.json（Xの告知から毎朝の grok_x.py が拾った放送予定）。
+   tv_extra.json と同じく表示時に合成するが、こちらは「X告知」バッジを付ける。
+   深夜0時台は date=前日 / time=24:xx で入っている（テレビ欄と同じ表記）。 */
+let xBroadcastPromise = null;
+function loadXBroadcastData() {
+  if (xBroadcastPromise) return xBroadcastPromise;
+  xBroadcastPromise = (async () => {
+    try {
+      const res = await fetch("data/x_broadcast.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.items || []);
+        return items
+          .filter((b) => b && b.title && b.date)
+          .map((b) => ({
+            date: String(b.date).slice(0, 10),
+            time: b.time || "",
+            station: b.station || "",
+            title: b.title,
+            note: b.note || "",
+            url: b.url || "",
+            src: b.url || "",
+            srcLabel: "X投稿",
+            badge: "X告知",
+          }));
+      }
+    } catch {
+      /* file:// など、無くても動く */
+    }
+    return [];
+  })();
+  return xBroadcastPromise;
 }
 
 /* data/stage.json（舞台＝演劇の予定）。手で確認して足すデータで、自動取得はない。
@@ -524,13 +577,16 @@ function nextStageItems(stages, today) {
   return out;
 }
 
-/* 出演情報の並び順（時刻順・日時順）。舞台の「13:00・17:00」は最初の時刻で並べる。 */
+/* 出演情報の並び順（時刻順・日時順）。舞台の「13:00・17:00」は最初の時刻で並べる。
+   深夜の 24:xx / 26:xx 表記も数値で比べる（"24:10" は 1450分）。 */
 function tvByTime(a, b) {
   return timeMinutes(a._sortTime || a.time) - timeMinutes(b._sortTime || b.time);
 }
 function tvByWhen(a, b) {
-  return (a._at.iso + pad2(timeMinutes(a._sortTime || a.time)))
-    .localeCompare(b._at.iso + pad2(timeMinutes(b._sortTime || b.time)));
+  const am = timeMinutes(a._sortTime || a.time);
+  const bm = timeMinutes(b._sortTime || b.time);
+  return (a._at.iso + String(am).padStart(5, "0"))
+    .localeCompare(b._at.iso + String(bm).padStart(5, "0"));
 }
 
 /* 局名（テレビ）／「舞台」バッジ＋会場名（舞台）と時刻を1つの行にまとめる */
@@ -613,7 +669,8 @@ function renderTvItem(it, opts) {
   meta.className = "tv-meta";
   appendTvMeta(meta, it);
 
-  body.append(title, meta);
+  body.append(title);
+  if (meta.childNodes.length) body.appendChild(meta);
 
   if (it.note) {
     const note = document.createElement("p");
@@ -656,9 +713,9 @@ async function renderTv() {
 
 /* ---- 今日の出演情報 ---- */
 
-/* 今日（JST）に該当する放送と、直近の次回予定を tv.json + tv_extra.json から組み立てる */
-function buildTodaySchedule(items) {
-  const today = jstToday();
+/* 今日（JST）に該当する放送と、直近の次回予定を
+   tv.json + tv_extra.json + x_broadcast.json の合成リストから組み立てる */
+function buildTodaySchedule(items) {  const today = jstToday();
   const now = [];
   const next = [];
 
@@ -703,7 +760,14 @@ async function renderToday() {
   if (!list) return;
 
   const { items } = await loadTvData();
-  const { today, now, next } = buildTodaySchedule(items);
+  /* Xの告知から拾った放送予定を足す。tv.json / tv_extra.json と同じ放送は出さない。 */
+  const xItems = await loadXBroadcastData();
+  const combined = items.slice();
+  for (const it of xItems) {
+    if (combined.some((base) => isSameBroadcast(base, it))) continue;
+    combined.push(it);
+  }
+  const { today, now, next } = buildTodaySchedule(combined);
 
   /* テレビの今日の放送に、会期中の舞台を混ぜる */
   const stages = await loadStageData();
