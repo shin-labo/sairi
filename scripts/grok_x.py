@@ -34,7 +34,7 @@ JST = timezone(timedelta(hours=9))
 API = "https://api.x.ai/v1/responses"
 MODEL = os.environ.get("GROK_MODEL", "grok-4.7")
 DAYS = int(os.environ.get("GROK_DAYS", "2"))
-MAX_PER_RUN = 5
+MAX_PER_RUN = 4
 UA = "ito-sairi-fan-page/1.0 (personal fan site updater)"
 
 PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）について直近{days}日に投稿された情報を調べ、サイトの更新情報に載せる価値があるものだけをJSON配列で返してください。
@@ -50,7 +50,7 @@ PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）について直近
 
 出力は次の形式のJSON配列のみ。前置き・説明・コードブロック記号は書かない。
 [{{"date":"YYYY-MM-DD","title":"40文字以内の見出し（日本語）","summary":"1文の補足（任意）","url":"該当ポストのURL","handle":"投稿者の@ユーザー名"}}]
-該当がなければ [] を返す。"""
+検索は1回だけ行い、取得する投稿は最大10件に絞ること。該当がなければ [] を返す。"""
 
 
 def load_json(path: Path, default):
@@ -91,7 +91,7 @@ def call_grok(api_key: str) -> list[dict]:
             {"role": "user", "content": PROMPT.format(days=DAYS)},
         ],
         "tools": [x_tool],
-        "max_turns": 2,
+        "max_turns": 1,
         "temperature": 0.1,
     }
     req = urllib.request.Request(
@@ -179,9 +179,14 @@ def main() -> int:
         return 0
 
     updates = load_json(DATA, [])
-    seen = load_json(SEEN, {})
     if isinstance(updates, dict):
         updates = updates.get("items", [])
+    seen_raw = load_json(SEEN, {})
+    if isinstance(seen_raw, dict):
+        seen = {k for k in seen_raw.get("keys", [])}
+        seen |= {k for k in seen_raw if k != "keys"}
+    else:
+        seen = set(seen_raw or [])
 
     today = datetime.now(JST).date()
     added = 0
@@ -216,7 +221,7 @@ def main() -> int:
 
     updates.sort(key=lambda x: x.get("date", ""), reverse=True)
     save_json(DATA, updates[:120])
-    save_json(SEEN, seen)
+    save_json(SEEN, {"keys": sorted(seen)})
     print(f"Xから {added} 件を更新情報に追加しました。")
     return 0
 

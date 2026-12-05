@@ -139,10 +139,18 @@ def main() -> int:
     exclude = cfg.get("exclude", [])
     sources = cfg.get("sources", [])
 
-    store = load_json(DATA, {"generated_at": "", "items": []})
-    seen = set(load_json(SEEN, {"keys": []}).get("keys", []))
-    seen |= {key_of(i["url"]) for i in store.get("items", []) if i.get("url")}
-    title_seen = {title_key(i.get("title", "")) for i in store.get("items", [])}
+    store = load_json(DATA, [])
+    if isinstance(store, dict):
+        store = store.get("items", [])
+    items_in = store if isinstance(store, list) else []
+    seen_raw = load_json(SEEN, {})
+    if isinstance(seen_raw, dict):
+        seen = set(seen_raw.get("keys", []))
+        seen |= {k for k in seen_raw if k != "keys"}
+    else:
+        seen = set(seen_raw or [])
+    seen |= {key_of(i["url"]) for i in items_in if i.get("url")}
+    title_seen = {title_key(i.get("title", "")) for i in items_in}
 
     added = []
     for src in sources:
@@ -179,13 +187,11 @@ def main() -> int:
             if len(added) >= MAX_PER_RUN:
                 break
 
-    items = added + store.get("items", [])
+    items = added + items_in
     items.sort(key=lambda i: (i.get("date", ""), i.get("title", "")), reverse=True)
     items = items[:MAX_ITEMS]
 
-    store["items"] = items
-    store["generated_at"] = datetime.now(JST).isoformat(timespec="seconds")
-    save_json(DATA, store)
+    save_json(DATA, items)
     save_json(SEEN, {"keys": sorted(seen)})
 
     webhook = os.environ.get("DISCORD_WEBHOOK", "").strip()
