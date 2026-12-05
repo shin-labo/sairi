@@ -30,7 +30,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,7 +48,8 @@ MAX_BROADCASTS_PER_RUN = 10
 BROADCAST_KEEP_DAYS = 30
 UA = "ito-sairi-fan-page/1.0 (personal fan site updater)"
 
-PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）についての投稿を調べ、次の2種類に分けてJSONオブジェクトで返してください。
+PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）の出演情報を調べ、次の2種類に分けてJSONオブジェクトで返してください。
+伊藤沙莉の名前が入っていない投稿でも、出演番組・作品の公式アカウントや報道による放送告知は対象に含めること（番組名の例: 虎に翼、俺たちの箱根駅伝、ペンション・恋は桃色、山田轟法律事務所、果てない〜甦る母篇〜、十二単衣を着た悪魔）。検索語は「伊藤沙莉」だけでなく、これらの番組名や「再放送」「総集編」「今夜」「放送」なども使うこと。
 
 1) news — サイトの「更新情報」に載せる、直近{days}日に起きた出来事・発表（放送された、公開された、受賞した、雑誌が出た等）。
    - 今日または過去に起きたこと・発表されたことだけ。未来の予定は入れない。
@@ -58,10 +59,11 @@ PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）についての投
 2) broadcasts — 直近{bdays}日にXで告知された、今日またはこれからの放送・配信・再放送の予定。
    - 番組公式・作品公式・所属事務所・報道アカウントの告知を対象にする。
    - 放送日が未来でもよい（むしろ未来の予定を拾うのが目的）。
+   - 総集編・再放送・特別編・配信解禁も「放送・配信の予定」として拾う（例: 「虎に翼 総集編 第1・2回 12/6 0:10 NHK総合」）。
    - 形式: {{"date":"YYYY-MM-DD","time":"HH:MM","station":"局名","title":"番組名（40文字以内）","note":"補足（任意）","url":"告知ポストのURL","handle":"投稿者の@ユーザー名"}}
 
 日時の決まり（broadcasts）:
-- すべて日本時間（JST）として解釈する。
+- date は「2026-12-05」の形式（年を省略しない）。すべて日本時間（JST）として解釈する。
 - 「今夜」「明日朝」「12/6 0:10」「土曜深夜」などの言い方から、放送日と開始時刻を分かる範囲で決める。
 - 深夜0時台〜4時台の放送は「前日の日付＋24:xx」に直す（テレビ欄の表記に合わせる）。
   例: 12月6日 0:10 → date=2026-12-05, time=24:10 ／ 12月6日 2:30 → date=2026-12-05, time=26:30
@@ -76,7 +78,7 @@ PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）についての投
 
 出力は次の形のJSONオブジェクトのみ。前置き・説明・コードブロック記号は書かない。
 {{"news":[...],"broadcasts":[...]}}
-該当がなければ空配列にする。検索は1回だけ、取得する投稿は合計15件までに絞ること。"""
+該当がなければ空配列にする。検索は必要に応じて複数回行ってよいが、取得する投稿は合計20件までに絞ること。"""
 
 
 def load_json(path: Path, default):
@@ -117,7 +119,7 @@ def call_grok(api_key: str) -> dict:
             {"role": "user", "content": PROMPT.format(days=DAYS, bdays=BROADCAST_DAYS)},
         ],
         "tools": [x_tool],
-        "max_turns": 1,
+        "max_turns": 3,
         "temperature": 0.1,
     }
     req = urllib.request.Request(
@@ -135,7 +137,7 @@ def call_grok(api_key: str) -> dict:
     usage = payload.get("usage") or {}
     if usage:
         print("usage:", json.dumps(usage, ensure_ascii=False))
-    return parse_result(extract_text(payload))
+    return parse_result(extract_text(payload), now.date())
 
 
 def extract_text(payload: dict) -> str:
@@ -160,8 +162,9 @@ def strip_fence(content: str) -> str:
     return re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.MULTILINE).strip()
 
 
-def parse_result(content: str) -> dict:
+def parse_result(content: str, today: "date | None" = None) -> dict:
     """{"news": [...], "broadcasts": [...]} を返す。配列だけ返ってきたら news として扱う。"""
+    today = today or datetime.now(JST).date()
     text = strip_fence(content)
     start, end = text.find("{"), text.rfind("}")
     if start != -1 and end != -1:
@@ -172,7 +175,7 @@ def parse_result(content: str) -> dict:
         if isinstance(obj, dict) and ("news" in obj or "broadcasts" in obj):
             return {
                 "news": parse_items(obj.get("news")),
-                "broadcasts": parse_broadcasts(obj.get("broadcasts")),
+                "broadcasts": parse_broadcasts(obj.get("broadcasts"), today),
             }
     # 旧形式（配列のみ）への保険
     return {"news": parse_items(content), "broadcasts": []}
@@ -229,29 +232,52 @@ STATION_ALIASES = {
 }
 
 
-def normalize_time(date_str: str, time_str: str) -> tuple[str, str]:
-    """深夜0〜4時台を「前日の日付＋24:xx」に直す。"""
+def parse_date_loose(date_str: str, today: "date"):
+    """YYYY-MM-DD / YYYY/MM/DD / 12/6 / 12月6日 などを date に。年が無ければ今年（またぎは翌年）。"""
+    s = str(date_str or "").strip()
+    m = re.match(r"^(\d{4})\s*[-/年.]\s*(\d{1,2})\s*[-/月.]\s*(\d{1,2})", s)
+    has_year = bool(m)
+    if not m:
+        m = re.match(r"^(\d{1,2})\s*[-/月.]\s*(\d{1,2})", s)
+    if not m:
+        return None
     try:
-        d = datetime.strptime(date_str, "%Y-%m-%d").date()
+        if has_year:
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        d = date(today.year, int(m.group(1)), int(m.group(2)))
     except ValueError:
+        return None
+    # 年を省いた日付が半年前より過去なら翌年（12月→1月のまたぎ）
+    if (today - d).days > 180:
+        try:
+            d = date(d.year + 1, d.month, d.day)
+        except ValueError:
+            return None
+    return d
+
+
+def normalize_when(date_str: str, time_str: str, today: "date") -> tuple[str, str]:
+    """深夜0〜4時台を「前日の日付＋24:xx」に直す。日付が読めなければ ("", "")。"""
+    d = parse_date_loose(date_str, today)
+    if d is None:
         return "", ""
-    m = re.match(r"^(\d{1,2}):(\d{2})$", time_str)
+    m = re.match(r"^(\d{1,2}):(\d{2})$", str(time_str or "").strip())
     if not m:
         return d.strftime("%Y-%m-%d"), ""
     hour, minute = int(m.group(1)), int(m.group(2))
-    if hour > 24:
-        # すでに 25:15 のような表記。日付はそのまま（前日の日付で来ている前提）
+    if minute > 59:
+        return "", ""
+    if hour >= 24:
+        # すでに「25:15」のような表記。日付は前日のものとして受け取る
         return d.strftime("%Y-%m-%d"), f"{hour:02d}:{minute:02d}"
-    if 0 <= hour <= 4:
+    if hour <= 4:
         # 0:10 は「その日の未明」＝前日の深夜。テレビ欄に合わせて前日＋24:xxへ
         d = d - timedelta(days=1)
         hour += 24
-    if minute > 59:
-        return "", ""
     return d.strftime("%Y-%m-%d"), f"{hour:02d}:{minute:02d}"
 
 
-def parse_broadcasts(raw) -> list[dict]:
+def parse_broadcasts(raw, today: "date") -> list[dict]:
     """broadcasts 側。日時をJST前提で正規化し、date+title が揃うものだけ返す。"""
     out = []
     for it in raw if isinstance(raw, list) else []:
@@ -259,12 +285,15 @@ def parse_broadcasts(raw) -> list[dict]:
             continue
         title = str(it.get("title", "")).strip()
         if not title:
+            print("broadcast dropped (title なし):", json.dumps(it, ensure_ascii=False)[:200], file=sys.stderr)
             continue
-        date_s, time_s = normalize_time(
-            str(it.get("date", "")).strip()[:10],
+        date_s, time_s = normalize_when(
+            str(it.get("date", "")).strip(),
             str(it.get("time", "")).strip(),
+            today,
         )
         if not date_s:
+            print("broadcast dropped (date 不明):", json.dumps(it, ensure_ascii=False)[:200], file=sys.stderr)
             continue
         station = str(it.get("station", "")).strip()[:24]
         station = STATION_ALIASES.get(station, station)
@@ -410,6 +439,7 @@ def main() -> int:
     today = datetime.now(JST).date()
     news = result.get("news", [])
     broadcasts = result.get("broadcasts", [])
+    print(f"Grok応答: news {len(news)}件 / broadcasts {len(broadcasts)}件")
 
     added_news = apply_news(news, today)
     if added_news:
