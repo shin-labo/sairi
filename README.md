@@ -6,13 +6,14 @@
 ## 構成
 
 ```
-index.html            トップ（今日の出演 / 更新情報 / テレビ出演 / 作品 / プロフィール / ファンの場）
+index.html            トップ（今日の出演 / 更新情報 / テレビ出演 / 作品 / プロフィール / 史織の部屋）
 guidelines.html       ガイドライン
 assets/style.css      見た目
 assets/app.js         今日の出演・テレビ出演・更新情報・作品一覧の描画
 data/updates.json     更新情報（自動更新される）
 data/tv.json          テレビ出演情報（自動更新される）
 data/tv_extra.json    放送局の告知から手で足した放送（tv.jsonは毎朝上書きされるため別ファイル）
+data/stage.json       舞台（演劇）の予定（手で追加。自動取得はなく、上書きされない）
 data/streaming.json   配信情報（Huluは自動取得、他は検索リンク）
 data/podcasts.json    ラジオ・ポッドキャスト（お互いさまっすの最新回を自動取得）
 data/seen.json        重複チェック用（自動生成）

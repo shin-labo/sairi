@@ -372,6 +372,12 @@ function addDays(base, days) {
   return { iso: `${y}-${pad2(m)}-${pad2(d)}`, y, m, d, dow: t.getUTCDay() };
 }
 
+function dateFromIso(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return { iso: String(iso), y, m, d, dow: isoDow(iso) };
+}
+
 function isoDow(iso) {
   const [y, m, d] = String(iso).split("-").map(Number);
   if (!y || !m || !d) return -1;
@@ -433,6 +439,135 @@ function loadTvData() {
   return tvDataPromise;
 }
 
+/* data/stage.json（舞台＝演劇の予定）。手で確認して足すデータで、自動取得はない。
+   tv.json と違い毎朝の更新で上書きされない。 */
+let stageDataPromise = null;
+function loadStageData() {
+  if (stageDataPromise) return stageDataPromise;
+  stageDataPromise = (async () => {
+    try {
+      const res = await fetch("data/stage.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.items || []);
+        return items.filter((s) => s && s.title && s.from);
+      }
+    } catch {
+      /* file:// などで読めないときは舞台なしで進む */
+    }
+    return [];
+  })();
+  return stageDataPromise;
+}
+
+/* 公演の状態: running（会期中）/ future（これから）/ past（終了） */
+function stageState(s, today) {
+  const from = String(s.from || s.to || "");
+  const to = String(s.to || s.from || "");
+  if (!from) return "past";
+  if (today.iso < from) return "future";
+  if (today.iso > to) return "past";
+  return "running";
+}
+
+/* 会期中で、しかも今日の回があるときだけ「今日の出演情報」に出す（休演日は出さない） */
+function todayStageItems(stages, today) {
+  const out = [];
+  for (const s of stages) {
+    if (stageState(s, today) !== "running") continue;
+    const sched = s.schedule || {};
+    const times = Array.isArray(sched[today.iso]) ? sched[today.iso] : null;
+    if (!times && Object.keys(sched).length) continue;
+    const timeList = (times && times.length ? times : [s.time]).filter(Boolean);
+    const legInfo = s.leg ? `${s.leg} ${formatDate(s.from)}〜${formatDate(s.to)}` : "";
+    out.push({
+      kind: "stage",
+      title: s.title,
+      venue: s.venue,
+      url: s.url,
+      src: s.url,
+      srcLabel: "公式",
+      badge: "上演中",
+      time: timeList.join("・"),
+      _sortTime: timeList[0] || "",
+      note: [legInfo, s.note].filter(Boolean).join("　"),
+    });
+  }
+  return out;
+}
+
+/* 終わっていない公演の「次の1回」。会期中は今日より後の回、これからなら初日以降の回。 */
+function nextStageItems(stages, today) {
+  const out = [];
+  for (const s of stages) {
+    const st = stageState(s, today);
+    if (st === "past") continue;
+    const from = String(s.from);
+    const to = String(s.to || s.from);
+    const sched = s.schedule || {};
+    const lower = st === "future" ? from : addDays(today, 1).iso;
+    const dates = Object.keys(sched).filter((d) => d >= lower && d <= to).sort();
+    const date = dates[0] || (st === "future" ? from : "");
+    if (!date) continue;
+    const times = Array.isArray(sched[date]) ? sched[date] : [];
+    const time = times[0] || s.time || "";
+    out.push({
+      kind: "stage",
+      title: s.title,
+      venue: s.venue,
+      url: s.url,
+      time,
+      _sortTime: time,
+      _at: dateFromIso(date),
+    });
+  }
+  return out;
+}
+
+/* 出演情報の並び順（時刻順・日時順）。舞台の「13:00・17:00」は最初の時刻で並べる。 */
+function tvByTime(a, b) {
+  return timeMinutes(a._sortTime || a.time) - timeMinutes(b._sortTime || b.time);
+}
+function tvByWhen(a, b) {
+  return (a._at.iso + pad2(timeMinutes(a._sortTime || a.time)))
+    .localeCompare(b._at.iso + pad2(timeMinutes(b._sortTime || b.time)));
+}
+
+/* 局名（テレビ）／「舞台」バッジ＋会場名（舞台）と時刻を1つの行にまとめる */
+function appendTvMeta(el, it) {
+  if (it.kind === "stage") {
+    const kind = document.createElement("span");
+    kind.className = "tv-station";
+    kind.textContent = "舞台";
+    el.appendChild(kind);
+    if (it.venue) {
+      const v = document.createElement("span");
+      v.className = "tv-venue";
+      v.textContent = it.venue;
+      el.appendChild(v);
+    }
+    if (it.time) el.appendChild(tvTimeSpan(it.time));
+    return;
+  }
+  if (it.station) {
+    const st = document.createElement("span");
+    st.className = "tv-station";
+    st.textContent = it.station;
+    el.appendChild(st);
+    if (it.time) el.appendChild(tvTimeSpan(it.time));
+    return;
+  }
+  if (it.time) el.appendChild(tvTimeSpan(it.time, true));
+}
+
+/* 「／ 13:00・17:00」が行末でバラけないように1つにまとめる */
+function tvTimeSpan(time, bare) {
+  const t = document.createElement("span");
+  t.className = "tv-time";
+  t.textContent = bare ? time : `／ ${time}`;
+  return t;
+}
+
 function renderTvItem(it, opts) {
   const o = opts || {};
   const li = document.createElement("li");
@@ -450,10 +585,11 @@ function renderTvItem(it, opts) {
     w.textContent = it.weekly;
     when.appendChild(w);
   }
-  if (o.badge) {
+  const badge = o.badge || it.badge;
+  if (badge) {
     const b = document.createElement("span");
     b.className = "tv-badge";
-    b.textContent = o.badge;
+    b.textContent = badge;
     when.appendChild(b);
   }
 
@@ -475,10 +611,7 @@ function renderTvItem(it, opts) {
 
   const meta = document.createElement("p");
   meta.className = "tv-meta";
-  const bits = [];
-  if (it.station) bits.push(`<span class="tv-station">${it.station}</span>`);
-  if (it.time) bits.push(it.time);
-  meta.innerHTML = bits.join(" ／ ");
+  appendTvMeta(meta, it);
 
   body.append(title, meta);
 
@@ -495,7 +628,7 @@ function renderTvItem(it, opts) {
     a.href = it.src;
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = o.srcLabel || "出典";
+    a.textContent = it.srcLabel || o.srcLabel || "出典";
     body.appendChild(a);
   }
 
@@ -551,10 +684,9 @@ function buildTodaySchedule(items) {
     if (date && date === today.iso) now.push(it);
   }
 
-  const byTime = (a, b) => timeMinutes(a.time) - timeMinutes(b.time);
-  now.sort(byTime);
-  next.sort((a, b) => (a._at.iso + pad2(timeMinutes(a.time))).localeCompare(b._at.iso + pad2(timeMinutes(b.time))));
-  return { today, now, next: next.slice(0, 3) };
+  now.sort(tvByTime);
+  next.sort(tvByWhen);
+  return { today, now, next };
 }
 
 function daysBetween(fromIso, toIso) {
@@ -572,11 +704,28 @@ async function renderToday() {
 
   const { items } = await loadTvData();
   const { today, now, next } = buildTodaySchedule(items);
+
+  /* テレビの今日の放送に、会期中の舞台を混ぜる */
+  const stages = await loadStageData();
+  const nowAll = now.concat(todayStageItems(stages, today)).sort(tvByTime);
+  /* 次回は同じ公演を各地で何度も並べない（会場ごとの次回は、その会場が次になったとき出す） */
+  const seenStage = new Set();
+  const nextAll = next
+    .concat(nextStageItems(stages, today))
+    .sort(tvByWhen)
+    .filter((it) => {
+      if (it.kind !== "stage") return true;
+      if (seenStage.has(it.title)) return false;
+      seenStage.add(it.title);
+      return true;
+    })
+    .slice(0, 3);
+
   if (dateEl) dateEl.textContent = today.label;
 
   list.innerHTML = "";
-  if (now.length) {
-    for (const it of now) {
+  if (nowAll.length) {
+    for (const it of nowAll) {
       list.appendChild(renderTvItem(it, { when: shortWhen(today), srcLabel: "告知" }));
     }
   } else {
@@ -588,17 +737,17 @@ async function renderToday() {
 
   if (nextBox) {
     nextBox.innerHTML = "";
-    if (next.length) {
+    if (nextAll.length) {
       const wrap = document.createElement("div");
       wrap.className = "next-block";
       const head = document.createElement("p");
       head.className = "next-head";
-      head.textContent = now.length ? "次回" : "次回の出演予定";
+      head.textContent = nowAll.length ? "次回" : "次回の出演予定";
       wrap.appendChild(head);
 
       const ul = document.createElement("ul");
       ul.className = "next-list";
-      for (const it of next) {
+      for (const it of nextAll) {
         const li = document.createElement("li");
         const when = document.createElement("span");
         when.className = "next-when";
@@ -606,14 +755,8 @@ async function renderToday() {
         const body = document.createElement("span");
         body.className = "next-body";
         const meta = document.createElement("span");
-        meta.className = "next-meta";
-        if (it.station) {
-          const st = document.createElement("span");
-          st.className = "tv-station";
-          st.textContent = it.station;
-          meta.appendChild(st);
-        }
-        if (it.time) meta.appendChild(document.createTextNode(it.time));
+        meta.className = it.kind === "stage" ? "next-meta is-stage" : "next-meta";
+        appendTvMeta(meta, it);
         body.appendChild(meta);
         if (it.url) {
           const a = document.createElement("a");
