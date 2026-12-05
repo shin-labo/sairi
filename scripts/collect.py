@@ -175,10 +175,18 @@ def main() -> int:
                 continue
             seen.add(k)
             title_seen.add(tkey)
+            title = entry["title"][:160]
+            source = src.get("name", "")
+            # Googleニュースは「見出し - 媒体名」の形なので、媒体名を出典側へ移す
+            if "Google" in source:
+                m = re.match(r"^(.*?)\s+-\s+([^-]{2,30})$", title)
+                if m:
+                    title, media = m.group(1), m.group(2).strip()
+                    source = f"{source}（{media}）"
             item = {
                 "date": to_jst_date(entry.get("date", "")),
-                "title": entry["title"][:160],
-                "source": src.get("name", ""),
+                "title": title,
+                "source": source,
                 "url": entry["url"],
             }
             if entry.get("summary"):
