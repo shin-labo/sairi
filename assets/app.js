@@ -412,6 +412,20 @@ function tvDedupeTitle(title) {
     .replace(/[「」『』【】（）()［］\[\]:：・,、.!！?？~〜\-–—]/g, "");
 }
 
+/* 毎週放送の番組（tv.json / tv_extra.json）が同じ曜日・同じ局であるなら、
+   Xで拾った「第5話」のような単発の告知は出さない（同じ時刻に2行並ぶのを防ぐ）。 */
+function isCoveredByWeekly(x, base) {
+  const dow = weeklyDow(base.weekly);
+  if (dow < 0) return false;
+  if (isoDow(x.date) !== dow) return false;
+  if (base.station && x.station && base.station !== x.station) return false;
+  if (base.time && x.time && base.time !== x.time) return false;
+  const bt = tvDedupeTitle(base.title);
+  const xt = tvDedupeTitle(x.title);
+  if (!bt || !xt) return false;
+  return xt.includes(bt) || bt.includes(xt);
+}
+
 function isSameBroadcast(a, b) {
   if (String(a.date || "").slice(0, 10) !== String(b.date || "").slice(0, 10)) return false;
   const ta = tvDedupeTitle(a.title);
@@ -764,7 +778,7 @@ async function renderToday() {
   const xItems = await loadXBroadcastData();
   const combined = items.slice();
   for (const it of xItems) {
-    if (combined.some((base) => isSameBroadcast(base, it))) continue;
+    if (combined.some((base) => isSameBroadcast(base, it) || isCoveredByWeekly(it, base))) continue;
     combined.push(it);
   }
   const { today, now, next } = buildTodaySchedule(combined);

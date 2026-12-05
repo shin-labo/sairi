@@ -313,11 +313,14 @@ def parse_broadcasts(raw, today: "date") -> list[dict]:
     return out
 
 
-def broadcast_key(it: dict) -> str:
+def broadcast_keys(it: dict) -> set[str]:
+    """重複判定キー。URL が同じなら同じ告知、URL が違っても date+title が同じなら同じ放送。"""
+    keys = set()
     url = re.sub(r"[?#].*$", "", str(it.get("url", ""))).rstrip("/").lower()
     if url:
-        return f"url:{url}"
-    return f"dt:{it.get('date', '')}|{it.get('title', '')}"
+        keys.add(f"url:{url}")
+    keys.add(f"dt:{it.get('date', '')}|{it.get('title', '')}")
+    return keys
 
 
 def broadcast_date(it: dict):
@@ -328,7 +331,10 @@ def broadcast_date(it: dict):
 
 
 def merge_broadcasts(new_items: list[dict], today) -> tuple[list[dict], int]:
-    """既存の data/x_broadcast.json と突き合わせて追記分を返す（url優先、無ければ date+title で重複除外）。"""
+    """既存の data/x_broadcast.json と突き合わせて追記分を返す。
+
+    同じ URL の告知はもちろん、別アカウントの別ポストでも date+title が同じなら1件にまとめる。
+    """
     data = load_json(BROADCASTS, None)
     if isinstance(data, dict):
         existing = data.get("items", []) or []
@@ -337,7 +343,11 @@ def merge_broadcasts(new_items: list[dict], today) -> tuple[list[dict], int]:
     else:
         existing = []
 
-    keys = {broadcast_key(it) for it in existing if isinstance(it, dict)}
+    seen = set()
+    for it in existing:
+        if isinstance(it, dict):
+            seen |= broadcast_keys(it)
+
     added = []
     for it in new_items:
         d = broadcast_date(it)
@@ -345,25 +355,25 @@ def merge_broadcasts(new_items: list[dict], today) -> tuple[list[dict], int]:
             continue
         if (today - d).days > BROADCAST_KEEP_DAYS:
             continue
-        k = broadcast_key(it)
-        if k in keys:
+        ks = broadcast_keys(it)
+        if ks & seen:
             continue
-        keys.add(k)
+        seen |= ks
         added.append(it)
         if len(added) >= MAX_BROADCASTS_PER_RUN:
             break
 
     merged = added + [it for it in existing if isinstance(it, dict)]
     # 30日より古い項目は落とす / 重複もここで一掃
-    kept, seen = [], set()
+    kept, seen2 = [], set()
     for it in merged:
         d = broadcast_date(it)
         if d is None or (today - d).days > BROADCAST_KEEP_DAYS:
             continue
-        k = broadcast_key(it)
-        if k in seen:
+        ks = broadcast_keys(it)
+        if ks & seen2:
             continue
-        seen.add(k)
+        seen2 |= ks
         kept.append(it)
     kept.sort(key=lambda x: (x.get("date", ""), x.get("time", "")))
     return kept, len(added)
