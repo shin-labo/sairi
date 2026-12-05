@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-05T21:39:28+09:00",
+  "note": "放送局の告知・番組表から手で確認して追加した放送。tv.json は毎朝の tv.py が上書きするため、ここに分けて持ち、表示時に合成する。",
+  "items": [
+    {
+      "date": "2026-12-06",
+      "time": "06:30",
+      "weekly": "",
+      "station": "チャンネルNECO",
+      "title": "十二単衣を着た悪魔",
+      "note": "黒木瞳監督作（2020年）。伊藤健太郎主演、三吉彩花・伊藤沙莉ほか出演。",
+      "url": "https://www.necoweb.com/neco/program/detail.php?id=7184",
+      "src": "https://x.com/chneco/status/2129153822085795873"
+    }
+  ]
+}

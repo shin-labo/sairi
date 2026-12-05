@@ -1,4 +1,4 @@
-/* 伊藤沙莉 非公式ファンページ — 作品一覧と更新情報の描画 */
+/* 伊藤沙莉 非公式ファンページ — 作品一覧・今日の出演・更新情報の描画 */
 
 /* 生年。年齢は「西暦 − 1994」で表示する（本人1994年5月4日生まれ） */
 const BIRTH_YEAR = 1994;
@@ -246,6 +246,35 @@ function fallbackUpdates() {
   }
 }
 
+/* 更新情報は最新10件を表示し、残りは details で折りたたむ */
+const UPDATES_VISIBLE = 10;
+
+function buildUpdateRow(it) {
+  const li = document.createElement("li");
+  const time = document.createElement("time");
+  time.dateTime = it.date;
+  time.textContent = formatDate(it.date);
+  const body = document.createElement("div");
+  const title = document.createElement("p");
+  title.className = "u-title";
+  if (it.url) {
+    const a = document.createElement("a");
+    a.href = it.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = it.title;
+    title.appendChild(a);
+  } else {
+    title.textContent = it.title;
+  }
+  const src = document.createElement("p");
+  src.className = "u-src";
+  src.textContent = it.source ? `出典：${it.source}` : "";
+  body.append(title, src);
+  li.append(time, body);
+  return li;
+}
+
 async function renderUpdates() {
   const list = document.getElementById("updates-list");
   const stamp = document.getElementById("last-updated");
@@ -262,35 +291,29 @@ async function renderUpdates() {
 
   const raw = Array.isArray(data) ? data : (data.items || []);
   const items = raw.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
   list.innerHTML = "";
-  for (const it of items) {
-    const li = document.createElement("li");
-    const time = document.createElement("time");
-    time.dateTime = it.date;
-    time.textContent = formatDate(it.date);
-    const body = document.createElement("div");
-    const title = document.createElement("p");
-    title.className = "u-title";
-    if (it.url) {
-      const a = document.createElement("a");
-      a.href = it.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = it.title;
-      title.appendChild(a);
-    } else {
-      title.textContent = it.title;
-    }
-    const src = document.createElement("p");
-    src.className = "u-src";
-    src.textContent = it.source ? `出典：${it.source}` : "";
-    body.append(title, src);
-    li.append(time, body);
-    list.appendChild(li);
-  }
+  for (const it of items.slice(0, UPDATES_VISIBLE)) list.appendChild(buildUpdateRow(it));
   if (items.length === 0) {
     list.innerHTML = "<li><div></div><div><p class='u-title'>まだ更新はありません。</p></div></li>";
   }
+
+  const more = document.getElementById("updates-more");
+  const restList = document.getElementById("updates-rest");
+  const rest = items.slice(UPDATES_VISIBLE);
+  if (more && restList) {
+    restList.innerHTML = "";
+    if (rest.length) {
+      for (const it of rest) restList.appendChild(buildUpdateRow(it));
+      const label = document.getElementById("updates-more-label");
+      if (label) label.textContent = `もっと見る（残り${rest.length}件）`;
+      more.hidden = false;
+    } else {
+      more.open = false;
+      more.hidden = true;
+    }
+  }
+
   if (stamp) {
     const g = data.generated_at ? new Date(data.generated_at) : null;
     stamp.textContent = g ? formatDate(g.toISOString().slice(0, 10)) : "—";
@@ -320,7 +343,98 @@ function tvFallback() {
   }
 }
 
-function renderTvItem(it) {
+/* 曜日は日曜始まり（Date#getUTCDay と同じ並び） */
+const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+/* ブラウザのタイムゾーンに依存せず、JST（UTC+9）の「今日」を返す */
+function jstToday() {
+  const t = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const y = t.getUTCFullYear();
+  const m = t.getUTCMonth() + 1;
+  const d = t.getUTCDate();
+  return {
+    iso: `${y}-${pad2(m)}-${pad2(d)}`,
+    y, m, d,
+    dow: t.getUTCDay(),
+    label: `${y}.${m}.${d}（${WEEKDAY_JA[t.getUTCDay()]}）`,
+  };
+}
+
+function addDays(base, days) {
+  const t = new Date(Date.UTC(base.y, base.m - 1, base.d) + days * 86400000);
+  const y = t.getUTCFullYear();
+  const m = t.getUTCMonth() + 1;
+  const d = t.getUTCDate();
+  return { iso: `${y}-${pad2(m)}-${pad2(d)}`, y, m, d, dow: t.getUTCDay() };
+}
+
+function isoDow(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  if (!y || !m || !d) return -1;
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/* 「毎週土曜」→ 6、該当なしは -1 */
+function weeklyDow(weekly) {
+  const m = String(weekly || "").match(/毎週\s*([月火水木金土日])曜/);
+  return m ? WEEKDAY_JA.indexOf(m[1]) : -1;
+}
+
+/* 「25:15」も含めて時刻を分に直す（並べ替え用） */
+function timeMinutes(time) {
+  const m = String(time || "").match(/^(\d{1,2}):(\d{2})$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 24 * 60 + 1;
+}
+
+function shortWhen(d) {
+  return `${d.m}.${d.d}（${WEEKDAY_JA[d.dow]}）`;
+}
+
+function tvKey(it) {
+  return `${it.date || ""}|${it.title || ""}`;
+}
+
+/* data/tv.json（自動取得）と data/tv_extra.json（手動で確認した告知）を合成する。
+   tv.json は毎朝の tv.py が上書きするため、手動分は別ファイルに置いて表示時に足す。 */
+let tvDataPromise = null;
+function loadTvData() {
+  if (tvDataPromise) return tvDataPromise;
+  tvDataPromise = (async () => {
+    let base = null;
+    let extra = null;
+    try {
+      const res = await fetch("data/tv.json", { cache: "no-store" });
+      if (res.ok) base = await res.json();
+    } catch {
+      /* file:// など */
+    }
+    try {
+      const res = await fetch("data/tv_extra.json", { cache: "no-store" });
+      if (res.ok) extra = await res.json();
+    } catch {
+      /* 無くても動く */
+    }
+    if (!base || !base.items || base.items.length === 0) base = tvFallback();
+
+    const items = (Array.isArray(base) ? base : (base.items || [])).slice();
+    const seen = new Set(items.map(tvKey));
+    for (const it of (extra ? (Array.isArray(extra) ? extra : (extra.items || [])) : [])) {
+      const k = tvKey(it);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      items.push(it);
+    }
+    return { data: base, items };
+  })();
+  return tvDataPromise;
+}
+
+function renderTvItem(it, opts) {
+  const o = opts || {};
   const li = document.createElement("li");
   li.className = "tv-item";
 
@@ -328,13 +442,19 @@ function renderTvItem(it) {
   when.className = "tv-when";
   const d = document.createElement("span");
   d.className = "tv-date";
-  d.textContent = it.date ? formatDate(it.date) : (it.weekly || "—");
+  d.textContent = o.when || (it.date ? formatDate(it.date) : (it.weekly || "—"));
   when.appendChild(d);
   if (it.weekly) {
     const w = document.createElement("span");
     w.className = "tv-week";
     w.textContent = it.weekly;
     when.appendChild(w);
+  }
+  if (o.badge) {
+    const b = document.createElement("span");
+    b.className = "tv-badge";
+    b.textContent = o.badge;
+    when.appendChild(b);
   }
 
   const body = document.createElement("div");
@@ -369,6 +489,16 @@ function renderTvItem(it) {
     body.appendChild(note);
   }
 
+  if (it.src) {
+    const a = document.createElement("a");
+    a.className = "tv-src";
+    a.href = it.src;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = o.srcLabel || "出典";
+    body.appendChild(a);
+  }
+
   li.append(when, body);
   return li;
 }
@@ -378,19 +508,12 @@ async function renderTv() {
   const stamp = document.getElementById("tv-updated");
   if (!list) return;
 
-  let data = null;
-  try {
-    const res = await fetch("data/tv.json", { cache: "no-store" });
-    if (res.ok) data = await res.json();
-  } catch {
-    /* file:// など */
-  }
-  if (!data || !data.items || data.items.length === 0) data = tvFallback();
-
-  const raw = Array.isArray(data) ? data : (data.items || []);
-  const items = raw.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const { data, items } = await loadTvData();
+  const sorted = items
+    .slice()
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
   list.innerHTML = "";
-  for (const it of items) list.appendChild(renderTvItem(it));
+  for (const it of sorted) list.appendChild(renderTvItem(it));
 
   if (stamp) {
     const g = data.generated_at ? new Date(data.generated_at) : null;
@@ -398,8 +521,164 @@ async function renderTv() {
   }
 }
 
+/* ---- 今日の出演情報 ---- */
+
+/* 今日（JST）に該当する放送と、直近の次回予定を tv.json + tv_extra.json から組み立てる */
+function buildTodaySchedule(items) {
+  const today = jstToday();
+  const now = [];
+  const next = [];
+
+  for (const it of items) {
+    if (!it || !it.title) continue;
+    const date = String(it.date || "");
+    const dow = weeklyDow(it.weekly);
+    const running = !date || date <= today.iso;
+
+    if (dow >= 0 && running) {
+      const ahead = (dow - today.dow + 7) % 7;
+      if (ahead === 0) {
+        now.push(it);
+      } else {
+        next.push(Object.assign({}, it, { _at: addDays(today, ahead) }));
+      }
+      continue;
+    }
+    if (date && date > today.iso) {
+      next.push(Object.assign({}, it, { _at: addDays(today, daysBetween(today.iso, date)) }));
+      continue;
+    }
+    if (date && date === today.iso) now.push(it);
+  }
+
+  const byTime = (a, b) => timeMinutes(a.time) - timeMinutes(b.time);
+  now.sort(byTime);
+  next.sort((a, b) => (a._at.iso + pad2(timeMinutes(a.time))).localeCompare(b._at.iso + pad2(timeMinutes(b.time))));
+  return { today, now, next: next.slice(0, 3) };
+}
+
+function daysBetween(fromIso, toIso) {
+  const a = Date.UTC(...fromIso.split("-").map((v, i) => (i === 1 ? Number(v) - 1 : Number(v))));
+  const b = Date.UTC(...toIso.split("-").map((v, i) => (i === 1 ? Number(v) - 1 : Number(v))));
+  return Math.round((b - a) / 86400000);
+}
+
+async function renderToday() {
+  const list = document.getElementById("today-list");
+  const dateEl = document.getElementById("today-date");
+  const nextBox = document.getElementById("today-next");
+  const radioEl = document.getElementById("today-radio");
+  if (!list) return;
+
+  const { items } = await loadTvData();
+  const { today, now, next } = buildTodaySchedule(items);
+  if (dateEl) dateEl.textContent = today.label;
+
+  list.innerHTML = "";
+  if (now.length) {
+    for (const it of now) {
+      list.appendChild(renderTvItem(it, { when: shortWhen(today), srcLabel: "告知" }));
+    }
+  } else {
+    const li = document.createElement("li");
+    li.className = "today-empty";
+    li.textContent = "本日の出演予定はありません。";
+    list.appendChild(li);
+  }
+
+  if (nextBox) {
+    nextBox.innerHTML = "";
+    if (next.length) {
+      const wrap = document.createElement("div");
+      wrap.className = "next-block";
+      const head = document.createElement("p");
+      head.className = "next-head";
+      head.textContent = now.length ? "次回" : "次回の出演予定";
+      wrap.appendChild(head);
+
+      const ul = document.createElement("ul");
+      ul.className = "next-list";
+      for (const it of next) {
+        const li = document.createElement("li");
+        const when = document.createElement("span");
+        when.className = "next-when";
+        when.textContent = shortWhen(it._at);
+        const body = document.createElement("span");
+        body.className = "next-body";
+        const meta = document.createElement("span");
+        meta.className = "next-meta";
+        if (it.station) {
+          const st = document.createElement("span");
+          st.className = "tv-station";
+          st.textContent = it.station;
+          meta.appendChild(st);
+        }
+        if (it.time) meta.appendChild(document.createTextNode(it.time));
+        body.appendChild(meta);
+        if (it.url) {
+          const a = document.createElement("a");
+          a.href = it.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = it.title;
+          body.appendChild(a);
+        } else {
+          body.appendChild(document.createTextNode(it.title));
+        }
+        li.append(when, body);
+        ul.appendChild(li);
+      }
+      wrap.appendChild(ul);
+      nextBox.appendChild(wrap);
+    }
+  }
+
+  if (radioEl) {
+    const ep = await findTodayPodcast();
+    if (ep) {
+      radioEl.hidden = false;
+      radioEl.innerHTML = "";
+      radioEl.appendChild(document.createTextNode(`ラジオ：${ep.show} `));
+      if (ep.url) {
+        const a = document.createElement("a");
+        a.href = ep.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = ep.title;
+        radioEl.appendChild(a);
+      } else {
+        radioEl.appendChild(document.createTextNode(ep.title));
+      }
+      radioEl.appendChild(document.createTextNode(" が今日配信されました。"));
+    }
+  }
+}
+
+/* ラジオの新着が今日なら1行だけ添える（無ければ何もしない） */
+async function findTodayPodcast() {
+  const today = jstToday();
+  let data = null;
+  try {
+    const res = await fetch("data/podcasts.json", { cache: "no-store" });
+    if (res.ok) data = await res.json();
+  } catch {
+    return null;
+  }
+  if (!data) return null;
+  const shows = Array.isArray(data) ? data : (data.shows || []);
+  for (const show of shows) {
+    for (const ep of (show.episodes || [])) {
+      if (String(ep.date || "").slice(0, 10) === today.iso) {
+        return { show: show.short || show.title, title: ep.title, url: ep.url || "" };
+      }
+    }
+  }
+  return null;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   renderTv();
+  renderToday();
 });
 
 /* ---- 配信情報 ---- */

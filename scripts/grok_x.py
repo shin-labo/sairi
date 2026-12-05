@@ -44,12 +44,14 @@ PROMPT = """X（旧Twitter）で「伊藤沙莉」（女優）について直近
 - 番組公式・作品公式・所属事務所・報道アカウントの投稿を優先
 
 含めないもの:
+- 未来の放送予定・公開予定（まだ起きていないこと）。今日または過去に起きたこと・発表されたことだけを返す。放送予定はサイトのテレビ出演セクションで扱う
 - 噂、憶測、ネガティブな話題、私生活・プライベートの詮索、誹謗中傷
 - 感想だけの投稿、ファンの雑談、転売・グッズ売買
 - 同じ内容の重複（1件にまとめる）
 
 出力は次の形式のJSON配列のみ。前置き・説明・コードブロック記号は書かない。
 [{{"date":"YYYY-MM-DD","title":"40文字以内の見出し（日本語）","summary":"1文の補足（任意）","url":"該当ポストのURL","handle":"投稿者の@ユーザー名"}}]
+date は「その出来事・発表があった日」で、今日より未来の日付は入れないこと。
 検索は1回だけ行い、取得する投稿は最大10件に絞ること。該当がなければ [] を返す。"""
 
 
@@ -200,6 +202,9 @@ def main() -> int:
             d = datetime.strptime(it["date"], "%Y-%m-%d").date()
         except ValueError:
             d = today
+        if d > today:
+            # 未来の放送予定は更新情報に載せない（念のための保険）
+            continue
         if (today - d).days > DAYS + 3:
             continue
         source = f"X @{it['handle']}" if it.get("handle") else "X"
@@ -212,13 +217,15 @@ def main() -> int:
         if it.get("summary"):
             entry["note"] = it["summary"]
         updates.append(entry)
-        seen[k] = d.strftime("%Y-%m-%d")
+        seen.add(k)
         added += 1
 
     if not added:
         print("追加できる新着はありませんでした。")
         return 0
 
+    # 既存データに残っている未来の予定も落とす
+    updates = [u for u in updates if (u.get("date") or "")[:10] <= today.isoformat()]
     updates.sort(key=lambda x: x.get("date", ""), reverse=True)
     save_json(DATA, {"generated_at": datetime.now(JST).isoformat(timespec="seconds"), "items": updates[:120]})
     save_json(SEEN, {"keys": sorted(seen)})

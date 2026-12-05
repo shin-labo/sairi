@@ -26,6 +26,7 @@
     <a class="brand" href="#top">伊藤沙莉<span>saireek page</span></a>
     <nav aria-label="メイン">
       <ul>
+        <li><a href="#today">今日の出演</a></li>
         <li><a href="#updates">更新情報</a></li>
         <li><a href="#tv">テレビ出演</a></li>
         <li><a href="#streaming">配信</a></li>
@@ -54,20 +55,37 @@
     </p>
   </div>
 
+  <section id="today">
+    <div class="wrap">
+      <p class="eyebrow"><b>01</b>Today</p>
+      <h2>今日の出演情報</h2>
+      <p class="sub">今日（<span id="today-date">—</span>）の放送予定です。所属事務所の公式スケジュールと、放送局の告知をもとにしています。時刻は地域・編成により変わる場合があります。</p>
+      <ul class="tv-list" id="today-list">
+        <li class="tv-item"><div class="tv-when"><span class="tv-date">—</span></div><div class="tv-body"><p class="tv-title">読み込み中…</p></div></li>
+      </ul>
+      <div id="today-next"></div>
+      <p class="today-radio" id="today-radio" hidden></p>
+    </div>
+  </section>
+
   <section id="updates">
     <div class="wrap">
-      <p class="eyebrow"><b>01</b>Updates</p>
+      <p class="eyebrow"><b>02</b>Updates</p>
       <h2>更新情報</h2>
       <p class="sub">公式サイト・ニュースのRSSを毎朝チェックして、ここに自動で追記しています（最終更新：<span id="last-updated">—</span>）。</p>
       <ul class="updates" id="updates-list">
         <li><div></div><div><p class="u-title">読み込み中…</p><p class="u-src">更新情報を取得しています。</p></div></li>
       </ul>
+      <details class="more" id="updates-more" hidden>
+        <summary><span id="updates-more-label">もっと見る</span></summary>
+        <ul class="updates" id="updates-rest"></ul>
+      </details>
     </div>
   </section>
 
   <section id="tv">
     <div class="wrap">
-      <p class="eyebrow"><b>02</b>On Air</p>
+      <p class="eyebrow"><b>03</b>On Air</p>
       <h2>テレビ出演</h2>
       <p class="sub">所属事務所の公式スケジュールから、毎朝自動で取得しています（最終取得：<span id="tv-updated">—</span>）。放送時間は地域・編成により変わる場合があります。</p>
       <ul class="tv-list" id="tv-list">
@@ -86,7 +104,7 @@
 
   <section id="streaming">
     <div class="wrap">
-      <p class="eyebrow"><b>03</b>Streaming</p>
+      <p class="eyebrow"><b>04</b>Streaming</p>
       <h2>配信で見る</h2>
       <p class="sub">各サービスの「伊藤沙莉」検索ページへのリンクです。Huluは出演作品ページから毎朝自動で取得しています（最終取得：<span id="streaming-updated">—</span>）。配信状況は変わることがあるため、視聴前に各サービスでご確認ください。</p>
       <div class="grid2" id="streaming-list">
@@ -97,7 +115,7 @@
 
   <section id="podcasts">
     <div class="wrap">
-      <p class="eyebrow"><b>04</b>Radio / Podcast</p>
+      <p class="eyebrow"><b>05</b>Radio / Podcast</p>
       <h2>ラジオ・ポッドキャスト</h2>
       <p class="sub">レギュラー番組と、配信中のエピソードの記録です。最新エピソードは毎朝自動で更新しています（最終取得：<span id="podcasts-updated">—</span>）。</p>
       <div class="grid2" id="podcasts-list">
@@ -108,7 +126,7 @@
 
   <section id="works">
     <div class="wrap">
-      <p class="eyebrow"><b>05</b>Works</p>
+      <p class="eyebrow"><b>06</b>Works</p>
       <h2>出演作品</h2>
       <p class="sub">主な出演作の記録です。年齢は1994年生まれとして西暦から算出しています。抜けや誤りがあれば、ファンの場で教えてください。</p>
       <div class="filters" role="group" aria-label="作品の絞り込み">
@@ -128,7 +146,7 @@
 
   <section id="cm">
     <div class="wrap">
-      <p class="eyebrow"><b>06</b>Commercial</p>
+      <p class="eyebrow"><b>07</b>Commercial</p>
       <h2>CM</h2>
       <p class="sub">放映期間・出演商品・出典の記録です。放映状況は変わることがあるため、最新の放映は各社の公式サイトでご確認ください。</p>
       <ul class="tl" id="cm-list">
@@ -142,7 +160,7 @@
 
   <section id="magazine">
     <div class="wrap">
-      <p class="eyebrow"><b>07</b>Magazine</p>
+      <p class="eyebrow"><b>08</b>Magazine</p>
       <h2>雑誌</h2>
       <p class="sub">掲載誌・号・発売時期の記録です。掲載が確認できたものから追加しています。</p>
       <ul class="tl" id="magazine-list">
@@ -156,7 +174,7 @@
 
   <section id="about">
     <div class="wrap">
-      <p class="eyebrow"><b>08</b>Profile</p>
+      <p class="eyebrow"><b>09</b>Profile</p>
       <h2>プロフィール</h2>
       <p class="sub">公開情報をもとにまとめています。最新の正確な情報は所属事務所の公式ページをご確認ください。</p>
       <dl class="facts">
@@ -180,7 +198,7 @@
 
   <section id="community">
     <div class="wrap">
-      <p class="eyebrow"><b>09</b>Community</p>
+      <p class="eyebrow"><b>10</b>Community</p>
       <h2>ファンの場</h2>
       <p class="sub">作品の感想や情報交換のための、招待制の場所です。誰もが安心して話せることを最優先にしています。</p>
       <div class="grid2">
@@ -200,7 +218,7 @@
 
   <section id="fanart">
     <div class="wrap">
-      <p class="eyebrow"><b>10</b>Fan Art</p>
+      <p class="eyebrow"><b>11</b>Fan Art</p>
       <h2>ファンアート</h2>
       <p class="sub">自作のイラストや応援イラストを掲載できる場所です（本人の許諾を得たもの、または公式が許可したものを除き、写真の模写・転載はお断りしています）。</p>
       <div class="placeholder-grid" aria-hidden="true">
@@ -270,12 +288,10 @@
 {
   "generated_at": "2026-11-29T12:00:00+09:00",
   "items": [
-    {"date": "2026-12-13", "title": "NHK BS『虎に翼』スピンオフ「山田轟法律事務所」完全版 放送", "source": "所属事務所 公式", "url": "https://www.nhk.jp/g/blog/3me4kyrg416a/"},
     {"date": "2026-11-19", "title": "シス・カンパニー公演「果てない〜甦る母篇〜」開幕（東京ほか）", "source": "所属事務所 公式", "url": "https://www.siscompany.com/produce/lineup/hatenai/"},
     {"date": "2026-11-10", "title": "フジテレビ『ペンション・恋は桃色 season4』放送開始", "source": "所属事務所 公式", "url": "https://www.fujitv.co.jp/pension-koihamomoiro4/"},
     {"date": "2026-11-03", "title": "マクドナルド 新TV-CM「みんなで収穫祭」篇 全国放映", "source": "所属事務所 公式", "url": "https://alpha-agency.com/artist/ito/"},
-    {"date": "2026-10-10", "title": "日本テレビ『俺たちの箱根駅伝』放送開始", "source": "所属事務所 公式", "url": "https://www.ntv.co.jp/orehako/"},
-    {"date": "2027-01-15", "title": "劇場版『虎に翼』公開", "source": "所属事務所 公式", "url": "https://toranitsubasa.toho-movie.jp/"}
+    {"date": "2026-10-10", "title": "日本テレビ『俺たちの箱根駅伝』放送開始", "source": "所属事務所 公式", "url": "https://www.ntv.co.jp/orehako/"}
   ]
 }
 </script>

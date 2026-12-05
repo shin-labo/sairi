@@ -6,12 +6,13 @@
 ## 構成
 
 ```
-index.html            トップ（プロフィール / 作品 / テレビ出演 / 更新情報 / ファンの場）
+index.html            トップ（今日の出演 / 更新情報 / テレビ出演 / 作品 / プロフィール / ファンの場）
 guidelines.html       ガイドライン
 assets/style.css      見た目
-assets/app.js         作品一覧・テレビ出演・更新情報の描画
+assets/app.js         今日の出演・テレビ出演・更新情報・作品一覧の描画
 data/updates.json     更新情報（自動更新される）
 data/tv.json          テレビ出演情報（自動更新される）
+data/tv_extra.json    放送局の告知から手で足した放送（tv.jsonは毎朝上書きされるため別ファイル）
 data/streaming.json   配信情報（Huluは自動取得、他は検索リンク）
 data/podcasts.json    ラジオ・ポッドキャスト（お互いさまっすの最新回を自動取得）
 data/seen.json        重複チェック用（自動生成）
@@ -38,6 +39,8 @@ scripts/podcasts.py   ポッドキャストの最新回（公開RSSから）
 - GitHub Actions が毎日 06:00 JST に `scripts/collect.py` を実行し、`data/updates.json` を更新してコミットします。
 - 収集元は `config/feeds.json`。GoogleニュースのRSSを既定で入れています。
 - テレビ出演は `scripts/tv.py` が所属事務所の公式ページの「テレビ」欄を毎朝読み取り、番組名・局・日時だけを `data/tv.json` に保存します（本文や画像は取得しません）。
+- 未来の放送予定は更新情報には入れません（`collect.py` と `grok_x.py` が今日より後の日付を捨てます）。放送予定は「今日の出演情報」と「テレビ出演」で扱います。
+- サイト上部の「今日の出演情報」は、`data/tv.json` と `data/tv_extra.json` から今日（JST）の放送を拾い、無ければ次回の予定を出します。
 - 公式サイトにRSSがない場合は、変更検知サービス（changedetection.io など）でRSS化したURLを `sources` に追加してください。
 - Discord通知を使う場合：リポジトリの Settings → Secrets and variables → Actions に `DISCORD_WEBHOOK` を登録します（Discordのチャンネル設定 → 連携サービス → ウェブフックでURLを取得）。
 

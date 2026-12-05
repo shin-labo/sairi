@@ -151,6 +151,7 @@ def main() -> int:
         seen = set(seen_raw or [])
     seen |= {key_of(i["url"]) for i in items_in if i.get("url")}
     title_seen = {title_key(i.get("title", "")) for i in items_in}
+    today = datetime.now(JST).date().isoformat()
 
     added = []
     for src in sources:
@@ -169,6 +170,10 @@ def main() -> int:
                 continue
             if any(x in entry["title"] for x in exclude):
                 continue
+            # 未来の放送予定は更新情報に載せない（テレビ出演セクション側で扱う）
+            entry_date = to_jst_date(entry.get("date", ""))
+            if entry_date > today:
+                continue
             k = key_of(entry["url"])
             tkey = title_key(entry["title"])
             if k in seen or tkey in title_seen:
@@ -184,7 +189,7 @@ def main() -> int:
                     title, media = m.group(1), m.group(2).strip()
                     source = f"{source}（{media}）"
             item = {
-                "date": to_jst_date(entry.get("date", "")),
+                "date": entry_date,
                 "title": title,
                 "source": source,
                 "url": entry["url"],
@@ -196,6 +201,11 @@ def main() -> int:
                 break
 
     items = added + items_in
+    # 既存データに残っている未来の予定も落とす（方針: 未来の放送は更新情報に載せない）
+    dropped = [i for i in items if (i.get("date") or "") > today]
+    if dropped:
+        print(f"未来の予定 {len(dropped)} 件を除外しました", file=sys.stderr)
+    items = [i for i in items if (i.get("date") or "") <= today]
     items.sort(key=lambda i: (i.get("date", ""), i.get("title", "")), reverse=True)
     items = items[:MAX_ITEMS]
 
