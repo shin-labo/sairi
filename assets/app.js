@@ -360,7 +360,7 @@ function jstToday() {
     iso: `${y}-${pad2(m)}-${pad2(d)}`,
     y, m, d,
     dow: t.getUTCDay(),
-    label: `${y}.${m}.${d}（${WEEKDAY_JA[t.getUTCDay()]}）`,
+    label: `${y}.${m}.${d} ${WEEKDAY_JA[t.getUTCDay()]}`,
   };
 }
 
