@@ -220,7 +220,7 @@ def main() -> int:
         return 0
 
     updates.sort(key=lambda x: x.get("date", ""), reverse=True)
-    save_json(DATA, updates[:120])
+    save_json(DATA, {"generated_at": datetime.now(JST).isoformat(timespec="seconds"), "items": updates[:120]})
     save_json(SEEN, {"keys": sorted(seen)})
     print(f"Xから {added} 件を更新情報に追加しました。")
     return 0

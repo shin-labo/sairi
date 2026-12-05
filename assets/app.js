@@ -260,7 +260,8 @@ async function renderUpdates() {
   }
   if (!data) data = fallbackUpdates();
 
-  const items = (data.items || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const raw = Array.isArray(data) ? data : (data.items || []);
+  const items = raw.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   list.innerHTML = "";
   for (const it of items) {
     const li = document.createElement("li");
@@ -386,7 +387,8 @@ async function renderTv() {
   }
   if (!data || !data.items || data.items.length === 0) data = tvFallback();
 
-  const items = (data.items || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const raw = Array.isArray(data) ? data : (data.items || []);
+  const items = raw.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
   list.innerHTML = "";
   for (const it of items) list.appendChild(renderTvItem(it));
 

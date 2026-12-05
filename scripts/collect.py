@@ -191,7 +191,7 @@ def main() -> int:
     items.sort(key=lambda i: (i.get("date", ""), i.get("title", "")), reverse=True)
     items = items[:MAX_ITEMS]
 
-    save_json(DATA, items)
+    save_json(DATA, {"generated_at": datetime.now(JST).isoformat(timespec="seconds"), "items": items})
     save_json(SEEN, {"keys": sorted(seen)})
 
     webhook = os.environ.get("DISCORD_WEBHOOK", "").strip()
