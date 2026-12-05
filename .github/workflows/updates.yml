@@ -1,0 +1,57 @@
+name: updates
+
+on:
+  schedule:
+    # 毎日 06:00 JST（UTC 21:00）
+    - cron: "0 21 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 更新情報を収集
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python3 scripts/collect.py
+
+      - name: X（Grok）の最新情報を収集
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_MODEL: grok-4
+        run: |
+          if [ -n "$XAI_API_KEY" ]; then
+            python3 scripts/grok_x.py
+          else
+            echo "XAI_API_KEY 未設定のためスキップ"
+          fi
+
+      - name: テレビ出演情報を取得
+        run: python3 scripts/tv.py
+
+      - name: 配信情報を取得
+        run: python3 scripts/streaming.py
+
+      - name: ラジオ・ポッドキャスト情報を取得
+        run: python3 scripts/podcasts.py
+
+      - name: 差分をコミット
+        run: |
+          git config user.name "fan-page-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/updates.json data/seen.json data/tv.json data/streaming.json data/podcasts.json
+          if git diff --cached --quiet; then
+            echo "更新なし"
+          else
+            git commit -m "chore: 更新情報を更新 ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git push
+          fi
