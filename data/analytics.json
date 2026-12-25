@@ -1,55 +1,47 @@
 {
- "updated": "2026-12-24T02:03:15Z",
+ "updated": "2026-12-25T01:58:38Z",
  "site": "shin-labo.github.io/sairi",
  "window": [
-  "2026-12-17",
-  "2026-12-24"
+  "2026-12-18",
+  "2026-12-25"
  ],
  "week": {
-  "pv": 15,
-  "visits": 4
+  "pv": 3,
+  "visits": 3
  },
  "prev_week": {
-  "pv": 10,
-  "visits": 10
+  "pv": 40,
+  "visits": 20
  },
  "paths": [
   {
    "name": "/sairi/",
-   "count": 15
+   "count": 3
   }
  ],
  "referers": [
   {
-   "name": "shin-labo.github.io",
-   "count": 11
+   "name": "",
+   "count": 2
   },
   {
    "name": "t.co",
-   "count": 3
-  },
-  {
-   "name": "",
    "count": 1
   }
  ],
  "countries": [
   {
-   "name": "KR",
-   "count": 13
-  },
-  {
    "name": "JP",
-   "count": 2
+   "count": 3
   }
  ],
  "devices": [
   {
-   "name": "mobile",
-   "count": 14
+   "name": "desktop",
+   "count": 2
   },
   {
-   "name": "desktop",
+   "name": "mobile",
    "count": 1
   }
  ],
@@ -109,6 +101,10 @@
   "2026-12-18": {
    "pv": 2,
    "visits": 2
+  },
+  "2026-12-24": {
+   "pv": 1,
+   "visits": 1
   }
  }
 }
